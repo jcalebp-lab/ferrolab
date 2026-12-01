@@ -24,6 +24,10 @@ http.Client fakeApi({bool offline = false}) => MockClient((req) async {
       if (p.endsWith('/materials')) name = 'materials';
       if (p.endsWith('/treatments') && !p.contains('materials')) name = 'treatments';
       if (p.contains('/materials/aisi_1045/treatments')) name = 'pairs_1045';
+      if (p.endsWith('/learn/lever')) name = 'learn_lever';
+      if (p.endsWith('/learn/ms')) name = 'learn_ms';
+      if (p.endsWith('/learn/presets')) name = 'learn_presets';
+      if (p.endsWith('/learn/ttt-exercises')) name = 'learn_ttt_1045_1';
       if (p.endsWith('/simulations')) {
         final b = jsonDecode(req.body) as Map;
         name = (b['target_temperature_c'] as num) >= 1538 ? 'sim_1600' : 'sim_quench_850';

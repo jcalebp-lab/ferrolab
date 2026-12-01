@@ -6,6 +6,7 @@ import '../../app/l10n.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/tokens.dart';
 import '../../shared/widgets/widgets.dart';
+import 'learn_tools.dart';
 
 class LearnScreen extends ConsumerStatefulWidget {
   const LearnScreen({super.key});
@@ -22,7 +23,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final k = ref.watch(knowledgeProvider);
     final trts = ref.watch(treatmentsProvider);
     return DefaultTabController(
-      length: 6,
+      length: 9,
       child: Scaffold(
         appBar: AppBar(
           title: Text(t.learnTitle),
@@ -33,6 +34,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
             Tab(text: t.learnResearch),
             Tab(text: t.learnTreatments),
             Tab(text: t.learnDiagrams),
+            Tab(key: const Key('learnLeverTab'), text: t.learnLever),
+            Tab(key: const Key('learnMsTab'), text: t.learnMs),
+            Tab(key: const Key('learnTttTab'), text: t.learnTtt),
           ]),
         ),
         body: AsyncBody(
@@ -116,6 +120,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                       child: SectionCard(title: e.title, child: Text(e.body)),
                     ),
               ]),
+              const LeverRuleTab(),
+              const MsMfTab(),
+              const TttExercisesTab(),
             ]);
           },
         ),

@@ -46,6 +46,13 @@ async function click(page, name) {
   await page.waitForTimeout(500);
 }
 
+async function clickTab(page, name) {
+  const loc = page.getByRole('tab', { name, exact: false }).first();
+  await loc.waitFor({ timeout: 15000 });
+  await loc.click({ timeout: 4000 }).catch(() => loc.dispatchEvent('click'));
+  await page.waitForTimeout(800);
+}
+
 async function fill(page, label, value) {
   const box = page.getByRole('textbox', { name: label }).first();
   await box.waitFor({ timeout: 10000 });
@@ -123,6 +130,18 @@ async function flow(viewport, tag) {
   await click(page, '¿Por qué ocurrió esto?');
   check(`${tag}: tutor en modo editorial (IA apagada)`, await waitText(page, 'Explicación editorial (sin IA)'));
   await page.screenshot({ path: `${OUT}${tag}-10-tutor.png` });
+  // 3) Aprender: regla de la palanca, Ms/Mf y ejercicios TTT (D-43).
+  await page.goto(`${BASE}/#/learn`);
+  check(`${tag}: aprender`, await waitText(page, 'Glosario', 30000));
+  await clickTab(page, 'Regla de la palanca');
+  check(`${tag}: regla de la palanca paso a paso`, (await waitText(page, 'Resultado paso a paso')) && (await waitText(page, '58.0 %')));
+  await page.screenshot({ path: `${OUT}${tag}-11-palanca.png` });
+  await clickTab(page, 'Ms y Mf');
+  check(`${tag}: Ms (Andrews) y Mf (Koistinen–Marburger)`, (await waitText(page, 'Ms = ')) && (await waitText(page, 'Mf = Ms − ln 100')));
+  await page.screenshot({ path: `${OUT}${tag}-12-ms-mf.png` });
+  await clickTab(page, 'Ejercicios TTT');
+  check(`${tag}: ejercicios TTT con diagrama`, (await waitText(page, 'Aciertos: 0 de 0')) && (await waitText(page, 'Diagrama TTT')));
+  await page.screenshot({ path: `${OUT}${tag}-13-ttt.png` });
   check(`${tag}: sin errores JS`, errors.length === 0, errors.join(' | '));
   await browser.close();
 }

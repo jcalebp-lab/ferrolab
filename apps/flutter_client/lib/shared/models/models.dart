@@ -782,3 +782,101 @@ class DiagramDto {
         grain: _d(j['astm_grain_size']),
       );
 }
+
+// ------------------------------------------------------------------ aprendizaje (D-43)
+Map<String, double> _fracs(Object? v) => ((v as Json?) ?? const {}).map((k, x) => MapEntry(k, _d(x)!));
+
+/// Paso de la regla de la palanca: W = (C0 − Ca) / (Cb − Ca).
+class LeverStep {
+  LeverStep({required this.key, this.c0, this.ca, this.cb, this.phase, this.value, this.a3});
+  final String key;
+  final double? c0, ca, cb, value, a3;
+  final String? phase;
+  factory LeverStep.fromJson(Json j) => LeverStep(key: j['key'] as String, c0: _d(j['c0']), ca: _d(j['ca']),
+      cb: _d(j['cb']), phase: j['phase'] as String?, value: _d(j['value']), a3: _d(j['a3_c']));
+}
+
+class LeverDto {
+  LeverDto({required this.carbon, required this.region, required this.phases, required this.constituents,
+      required this.steps, required this.a3, this.temperature, this.austeniteCarbon});
+  final double carbon, a3;
+  final double? temperature, austeniteCarbon;
+  final String region;
+  final Map<String, double> phases;
+  final Map<String, double>? constituents;
+  final List<LeverStep> steps;
+  factory LeverDto.fromJson(Json j) => LeverDto(
+        carbon: _d(j['carbon'])!,
+        temperature: _d(j['temperature_c']),
+        region: j['region'] as String,
+        phases: _fracs(j['phases']),
+        constituents: j['constituents'] == null ? null : _fracs(j['constituents']),
+        steps: _l(j['steps'], LeverStep.fromJson),
+        a3: _d(j['a3_c'])!,
+        austeniteCarbon: _d(j['austenite_carbon']),
+      );
+}
+
+class MsTerm {
+  MsTerm(this.element, this.wtPct, this.coef, this.contribution);
+  final String element;
+  final double wtPct, coef, contribution;
+}
+
+class MsDto {
+  MsDto({required this.ms, required this.terms, required this.m50, required this.m90, required this.mf,
+      required this.mfBelowRoom, this.quench, this.martensite, this.retained});
+  final double ms, m50, m90, mf;
+  final bool mfBelowRoom;
+  final List<MsTerm> terms;
+  final double? quench, martensite, retained;
+  factory MsDto.fromJson(Json j) => MsDto(
+        ms: _d(j['ms_c'])!,
+        terms: [
+          for (final t in (j['terms'] as List).cast<Json>())
+            MsTerm(t['element'] as String, _d(t['wt_pct'])!, _d(t['coef'])!, _d(t['contribution'])!)
+        ],
+        m50: _d(j['m50_c'])!,
+        m90: _d(j['m90_c'])!,
+        mf: _d(j['mf_c'])!,
+        mfBelowRoom: j['mf_below_room'] as bool? ?? false,
+        quench: _d(j['quench_c']),
+        martensite: _d(j['martensite_fraction']),
+        retained: _d(j['retained_austenite']),
+      );
+}
+
+class LearnPreset {
+  LearnPreset(this.materialId, this.name, this.composition);
+  final String materialId, name;
+  final Map<String, double> composition;
+  factory LearnPreset.fromJson(Json j) =>
+      LearnPreset(j['material_id'] as String, j['name'] as String, _fracs(j['composition']));
+}
+
+class TttExercise {
+  TttExercise({required this.kind, required this.options, required this.answer, required this.raw});
+  final String kind; // hold_quench | read_start | nose | ms
+  final List<Object> options; // texto (microestructura) o número (s, °C)
+  final int answer;
+  final Json raw;
+  double? num(String k) => _d(raw[k]);
+  Map<String, double> get fractions => _fracs(raw['fractions']);
+  Map<String, double> get curveTimes => _fracs(raw['curve_times']);
+  factory TttExercise.fromJson(Json j) => TttExercise(
+      kind: j['kind'] as String, options: (j['options'] as List).cast<Object>(), answer: j['answer'] as int, raw: j);
+}
+
+class TttExerciseSet {
+  TttExerciseSet({required this.materialId, required this.seed, required this.diagram, required this.exercises});
+  final String materialId;
+  final int seed;
+  final DiagramDto diagram;
+  final List<TttExercise> exercises;
+  factory TttExerciseSet.fromJson(Json j) => TttExerciseSet(
+        materialId: j['material_id'] as String,
+        seed: j['seed'] as int,
+        diagram: DiagramDto.fromJson(j['diagram'] as Json),
+        exercises: _l(j['exercises'], TttExercise.fromJson),
+      );
+}

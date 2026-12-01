@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from ferrolab_fse import ENGINE_VERSION, SimulationRequest
+from ferrolab_fse import learning as LR
 from ferrolab_fse import protocol_runtime as PR
 from ferrolab_fse.messages import MESSAGES, STAGE_LABELS, localize
 from ferrolab_fse.result import Warning as FseWarning
@@ -241,6 +242,40 @@ def practice(locale: str = Depends(locale_q), st: AppState = Depends(get_state))
 def sources(st: AppState = Depends(get_state)):
     snap = st.current().snapshot
     return {"items": [{**s.model_dump(mode="json")} for s in snap.sources]}
+
+
+# ------------------------------------------------------------------ aprendizaje (D-43)
+LEARN_MATERIALS = ("aisi_1045", "aisi_8620")
+
+
+@router.get("/learn/lever", tags=["learn"], dependencies=[read_limit])
+def learn_lever(carbon: float = Query(..., ge=0.0, le=2.0), temperature_c: float | None = Query(None, ge=0, le=1600),
+                mn: float = Query(0.0, ge=0.0, le=2.0)):
+    return LR.lever_rule(carbon, temperature_c, mn)
+
+
+@router.get("/learn/ms", tags=["learn"], dependencies=[read_limit])
+def learn_ms(c: float = Query(..., alias="C", ge=0.0, le=2.0), mn: float = Query(0.0, alias="Mn", ge=0.0, le=5.0),
+             si: float = Query(0.0, alias="Si", ge=0.0, le=5.0), ni: float = Query(0.0, alias="Ni", ge=0.0, le=10.0),
+             cr: float = Query(0.0, alias="Cr", ge=0.0, le=10.0), mo: float = Query(0.0, alias="Mo", ge=0.0, le=5.0),
+             co: float = Query(0.0, alias="Co", ge=0.0, le=10.0),
+             quench_c: float | None = Query(None, ge=-200, le=1000)):
+    return LR.ms_mf({"C": c, "Mn": mn, "Si": si, "Ni": ni, "Cr": cr, "Mo": mo, "Co": co}, quench_c)
+
+
+@router.get("/learn/presets", tags=["learn"], dependencies=[read_limit])
+def learn_presets(st: AppState = Depends(get_state)):
+    snap = st.current().snapshot
+    names = {m.id.value: m.display_name for m in snap.materials}
+    return {"items": [{"material_id": m, "name": names.get(m, m), "composition": LR.material_composition(m)}
+                      for m in LEARN_MATERIALS]}
+
+
+@router.get("/learn/ttt-exercises", tags=["learn"], dependencies=[read_limit])
+def learn_ttt(material_id: str = Query("aisi_1045"), seed: int = Query(1, ge=1, le=10_000)):
+    if material_id not in LEARN_MATERIALS:
+        raise ApiError(404, "not_found", "Material sin modelo cinético para diagramas TTT")
+    return LR.ttt_exercises(material_id, seed)
 
 
 # ------------------------------------------------------------------ tutor

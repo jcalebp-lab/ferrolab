@@ -997,11 +997,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String diagPoint(String time, String temp) {
-    return 'Tu práctica: t = $time · $temp °C';
-  }
-
-  @override
   String diagNose(String time, String temp) {
     return 'nariz: $time a $temp °C';
   }
@@ -1506,4 +1501,240 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pointCountNote =>
       '± es el intervalo del 95 %: como los puntos de un mismo grano no son independientes, se calcula con el número de granos tocados, 1,96·√(p(1−p)/granos). Con granos grandes se tocan pocos y el intervalo se ensancha: por eso en el laboratorio se cuentan varios campos. Un constituyente minoritario (uno o dos granos) puede quedar fuera del campo. La imagen se genera para que su área coincida con el porcentaje calculado.';
+
+  @override
+  String get learnLever => 'Regla de la palanca';
+
+  @override
+  String get learnMs => 'Ms y Mf';
+
+  @override
+  String get learnTtt => 'Ejercicios TTT';
+
+  @override
+  String get learnLeverIntro =>
+      'La regla de la palanca da la fracción en masa de cada fase en una región de dos fases. Se traza la línea de enlace (horizontal) a la temperatura de trabajo entre las dos fases y W(fase) = brazo opuesto / longitud total; por ejemplo W(perlita) = (C0 − Cα) / (C0,76 − Cα). Datos del diagrama Fe–Fe3C usados por el simulador: eutectoide 0,76 % C a 727 °C, ferrita 0,022 % C, cementita 6,70 % C.';
+
+  @override
+  String get learnLeverInputs => 'Datos del acero';
+
+  @override
+  String learnLeverCarbon(String c) {
+    return 'Carbono: $c % C';
+  }
+
+  @override
+  String get learnLeverInter => 'Calcular entre A1 y A3 (ferrita + austenita)';
+
+  @override
+  String get learnLeverInterHint =>
+      'Con la línea A3 de Grange (1961), la misma del simulador.';
+
+  @override
+  String get learnLeverInterHyper =>
+      'Solo para aceros hipoeutectoides (C < 0,76 %): para C ≥ 0,76 % haría falta la línea Acm, que el simulador no tiene con fuente.';
+
+  @override
+  String learnLeverTemp(String t) {
+    return 'Temperatura: $t °C';
+  }
+
+  @override
+  String get learnLeverResult => 'Resultado paso a paso';
+
+  @override
+  String get learnRegionFerrite =>
+      'C ≤ 0,022 %: todo es ferrita, no hay dos fases (no se aplica la palanca).';
+
+  @override
+  String get learnRegionHypo =>
+      'Acero hipoeutectoide (C < 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):';
+
+  @override
+  String get learnRegionHyper =>
+      'Acero hipereutectoide (C > 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):';
+
+  @override
+  String get learnRegionInter =>
+      'Región intercrítica ferrita + austenita: la línea de enlace va de la ferrita (0,022 % C) a la austenita, cuyo carbono está sobre la línea A3.';
+
+  @override
+  String learnRegionAustenite(String a3) {
+    return 'Por encima de A3 = $a3 °C: 100 % austenita. No hay dos fases, así que no se aplica la palanca.';
+  }
+
+  @override
+  String get learnRegionNoAcm =>
+      'Por encima de 727 °C este acero está en austenita o austenita + cementita según la línea Acm; el simulador no tiene esa línea con fuente, así que no calcula esta palanca.';
+
+  @override
+  String get learnStepPhases =>
+      '1) Fases: ferrita (0,022 % C) y cementita (6,70 % C)';
+
+  @override
+  String get learnStepConstituents =>
+      '2) Constituyentes: ferrita proeutectoide (0,022 % C) y perlita (0,76 % C)';
+
+  @override
+  String get learnStepHyper =>
+      '2) Constituyentes: perlita (0,76 % C) y cementita proeutectoide (6,70 % C)';
+
+  @override
+  String get learnStepTie => 'Línea de enlace a la temperatura elegida';
+
+  @override
+  String learnStepRemainder(String name, String pct) {
+    return 'El resto es $name: $pct.';
+  }
+
+  @override
+  String get learnLeverPhases => 'Fases (justo bajo 727 °C)';
+
+  @override
+  String learnLeverPhasesAt(String t) {
+    return 'Fases a $t °C';
+  }
+
+  @override
+  String get learnLeverConstituents => 'Constituyentes';
+
+  @override
+  String get learnLeverSource =>
+      'Fuentes: diagrama Fe–Fe3C (Callister, Materials Science and Engineering), línea A3 de Grange (1961). Son fracciones de equilibrio: un enfriamiento rápido da otros resultados (ver diagramas TTT/CCT).';
+
+  @override
+  String get learnMsIntro =>
+      'Ms es la temperatura a la que empieza a formarse martensita al templar; Mf, a la que termina. FERROLAB calcula Ms con la fórmula de Andrews (1965) y el avance de la martensita con Koistinen–Marburger (1959): f = 1 − exp(−0,011·(Ms − T)). Como esa curva nunca llega exactamente al 100 %, Mf se toma como la temperatura del 99 %.';
+
+  @override
+  String get learnMsComposition => 'Composición (% en masa)';
+
+  @override
+  String get learnMsPresetNote =>
+      'Los materiales cargan su composición nominal (centro del rango AISI).';
+
+  @override
+  String learnMsQuench(String t) {
+    return 'Temperatura final del temple: $t °C';
+  }
+
+  @override
+  String get learnMsResult => 'Resultado paso a paso';
+
+  @override
+  String get learnMsSteps =>
+      'Andrews (1965): Ms = 539 − 423 C − 30,4 Mn − 17,7 Ni − 12,1 Cr − 7,5 Mo − 7,5 Si + 10 Co';
+
+  @override
+  String get learnMsBase => 'Término constante';
+
+  @override
+  String get learnMsKm => 'Koistinen–Marburger (α = 0,011 °C⁻¹)';
+
+  @override
+  String get learnMsM50 => 'M50 = Ms − ln 2 / α (50 % martensita)';
+
+  @override
+  String get learnMsM90 => 'M90 = Ms − ln 10 / α (90 %)';
+
+  @override
+  String get learnMsMf => 'Mf = Ms − ln 100 / α (99 %)';
+
+  @override
+  String get learnMsMfBelow =>
+      'Mf queda por debajo de la temperatura ambiente: tras templar a 20 °C queda algo de austenita retenida.';
+
+  @override
+  String learnMsAtQuench(String t, String m, String ra) {
+    return 'Templando hasta $t °C: $m de martensita y $ra de austenita retenida (de la austenita que llegó a Ms sin transformarse).';
+  }
+
+  @override
+  String learnMsAboveMs(String t) {
+    return 'A $t °C todavía no se ha llegado a Ms: no se forma martensita.';
+  }
+
+  @override
+  String get learnMsSource =>
+      'Fuentes: K. W. Andrews (1965), J. Iron Steel Inst. 203:721; D. P. Koistinen y R. E. Marburger (1959), Acta Metall. 7:59. Son fórmulas empíricas para aceros de baja aleación; el simulador usa exactamente las mismas.';
+
+  @override
+  String get learnTttIntro =>
+      'Practica la lectura de diagramas TTT. Cada ejercicio usa el diagrama calculado del material y su respuesta la calcula el modelo cinético del simulador. Pulsa «Nuevos ejercicios» para practicar con otros casos.';
+
+  @override
+  String get learnTttNew => 'Nuevos ejercicios';
+
+  @override
+  String get learnTttDiagram => 'Diagrama TTT';
+
+  @override
+  String get learnTttNote =>
+      'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación a temperatura constante. La línea gruesa es el ejercicio marcado con el ojo: enfriamiento instantáneo hasta T, mantenimiento y temple.';
+
+  @override
+  String get learnTttPath => 'Ejercicio';
+
+  @override
+  String learnTttAxes(String g) {
+    return 'Eje x: tiempo a temperatura constante (s, escala logarítmica). Eje y: temperatura (°C). Modelo de Li et al. (1998), composición nominal y G ASTM $g (supuesto).';
+  }
+
+  @override
+  String learnTttScore(int right, int answered, int total) {
+    return 'Aciertos: $right de $answered respondidas ($total ejercicios)';
+  }
+
+  @override
+  String learnTttQHold(String t, String hold) {
+    return 'La probeta austenizada se lleva sin transformarse a $t °C, se mantiene $hold y se templa en agua hasta 20 °C. ¿Qué microestructura se obtiene?';
+  }
+
+  @override
+  String learnTttQStart(String t) {
+    return 'Según el diagrama, ¿cuánto tarda en empezar la perlita (curva Ps) a $t °C?';
+  }
+
+  @override
+  String get learnTttQNose =>
+      '¿A qué temperatura está la nariz de la curva de inicio de la perlita (Ps)?';
+
+  @override
+  String get learnTttQMs =>
+      '¿Por debajo de qué temperatura empieza a formarse martensita?';
+
+  @override
+  String get learnTttShow => 'Ver en el diagrama';
+
+  @override
+  String get learnTttRight => '¡Correcto!';
+
+  @override
+  String get learnTttWrong => 'No es correcto.';
+
+  @override
+  String learnTttAHold(
+    String t,
+    String times,
+    String hold,
+    String fractions,
+    String ms,
+  ) {
+    return 'A $t °C las curvas dan: $times. Tras $hold el modelo calcula: $fractions. La austenita que queda se vuelve martensita al templar por debajo de Ms = $ms °C. Se nombran los constituyentes de 5 % o más.';
+  }
+
+  @override
+  String learnTttAStart(String t, String time) {
+    return 'Se lee sobre la curva Ps a $t °C: $time.';
+  }
+
+  @override
+  String learnTttANose(String time, String t) {
+    return 'La nariz es el punto de menor tiempo de la curva Ps: $time a $t °C. Para evitar la perlita hay que enfriar más rápido que eso al pasar por esa zona.';
+  }
+
+  @override
+  String learnTttAMs(String ms, String bs, String ae1) {
+    return 'Ms = $ms °C (Andrews). Las otras opciones son líneas distintas del diagrama: Bs = $bs °C (inicio de bainita) y Ae1 = $ae1 °C (eutectoide).';
+  }
 }

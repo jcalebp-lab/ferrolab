@@ -77,6 +77,9 @@ final knowledgeProvider = FutureProvider<List<KnowledgeEntryDto>>(
 final practiceProvider = FutureProvider<List<PracticeQuestionDto>>(
     (ref) => ref.watch(repositoryProvider).practice(ref.watch(localeProvider)));
 final sourcesProvider = FutureProvider<List<SourceRef>>((ref) => ref.watch(repositoryProvider).sources());
+final learnPresetsProvider = FutureProvider<List<LearnPreset>>((ref) => ref.watch(repositoryProvider).learnPresets());
+final tttExercisesProvider = FutureProvider.family<TttExerciseSet, (String, int)>(
+    (ref, k) => ref.watch(repositoryProvider).tttExercises(k.$1, k.$2));
 final micrographsProvider = FutureProvider<List<MicrographDto>>(
     (ref) => ref.watch(repositoryProvider).micrographs(ref.watch(localeProvider)));
 

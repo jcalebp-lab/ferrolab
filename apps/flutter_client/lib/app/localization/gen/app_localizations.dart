@@ -1928,12 +1928,6 @@ abstract class AppLocalizations {
   /// **'≈ {x}× en pantalla'**
   String microMagnification(String x);
 
-  /// No description provided for @diagPoint.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu práctica: t = {time} · {temp} °C'**
-  String diagPoint(String time, String temp);
-
   /// No description provided for @diagNose.
   ///
   /// In es, this message translates to:
@@ -2815,6 +2809,366 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'± es el intervalo del 95 %: como los puntos de un mismo grano no son independientes, se calcula con el número de granos tocados, 1,96·√(p(1−p)/granos). Con granos grandes se tocan pocos y el intervalo se ensancha: por eso en el laboratorio se cuentan varios campos. Un constituyente minoritario (uno o dos granos) puede quedar fuera del campo. La imagen se genera para que su área coincida con el porcentaje calculado.'**
   String get pointCountNote;
+
+  /// No description provided for @learnLever.
+  ///
+  /// In es, this message translates to:
+  /// **'Regla de la palanca'**
+  String get learnLever;
+
+  /// No description provided for @learnMs.
+  ///
+  /// In es, this message translates to:
+  /// **'Ms y Mf'**
+  String get learnMs;
+
+  /// No description provided for @learnTtt.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejercicios TTT'**
+  String get learnTtt;
+
+  /// No description provided for @learnLeverIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'La regla de la palanca da la fracción en masa de cada fase en una región de dos fases. Se traza la línea de enlace (horizontal) a la temperatura de trabajo entre las dos fases y W(fase) = brazo opuesto / longitud total; por ejemplo W(perlita) = (C0 − Cα) / (C0,76 − Cα). Datos del diagrama Fe–Fe3C usados por el simulador: eutectoide 0,76 % C a 727 °C, ferrita 0,022 % C, cementita 6,70 % C.'**
+  String get learnLeverIntro;
+
+  /// No description provided for @learnLeverInputs.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del acero'**
+  String get learnLeverInputs;
+
+  /// No description provided for @learnLeverCarbon.
+  ///
+  /// In es, this message translates to:
+  /// **'Carbono: {c} % C'**
+  String learnLeverCarbon(String c);
+
+  /// No description provided for @learnLeverInter.
+  ///
+  /// In es, this message translates to:
+  /// **'Calcular entre A1 y A3 (ferrita + austenita)'**
+  String get learnLeverInter;
+
+  /// No description provided for @learnLeverInterHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la línea A3 de Grange (1961), la misma del simulador.'**
+  String get learnLeverInterHint;
+
+  /// No description provided for @learnLeverInterHyper.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo para aceros hipoeutectoides (C < 0,76 %): para C ≥ 0,76 % haría falta la línea Acm, que el simulador no tiene con fuente.'**
+  String get learnLeverInterHyper;
+
+  /// No description provided for @learnLeverTemp.
+  ///
+  /// In es, this message translates to:
+  /// **'Temperatura: {t} °C'**
+  String learnLeverTemp(String t);
+
+  /// No description provided for @learnLeverResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado paso a paso'**
+  String get learnLeverResult;
+
+  /// No description provided for @learnRegionFerrite.
+  ///
+  /// In es, this message translates to:
+  /// **'C ≤ 0,022 %: todo es ferrita, no hay dos fases (no se aplica la palanca).'**
+  String get learnRegionFerrite;
+
+  /// No description provided for @learnRegionHypo.
+  ///
+  /// In es, this message translates to:
+  /// **'Acero hipoeutectoide (C < 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):'**
+  String get learnRegionHypo;
+
+  /// No description provided for @learnRegionHyper.
+  ///
+  /// In es, this message translates to:
+  /// **'Acero hipereutectoide (C > 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):'**
+  String get learnRegionHyper;
+
+  /// No description provided for @learnRegionInter.
+  ///
+  /// In es, this message translates to:
+  /// **'Región intercrítica ferrita + austenita: la línea de enlace va de la ferrita (0,022 % C) a la austenita, cuyo carbono está sobre la línea A3.'**
+  String get learnRegionInter;
+
+  /// No description provided for @learnRegionAustenite.
+  ///
+  /// In es, this message translates to:
+  /// **'Por encima de A3 = {a3} °C: 100 % austenita. No hay dos fases, así que no se aplica la palanca.'**
+  String learnRegionAustenite(String a3);
+
+  /// No description provided for @learnRegionNoAcm.
+  ///
+  /// In es, this message translates to:
+  /// **'Por encima de 727 °C este acero está en austenita o austenita + cementita según la línea Acm; el simulador no tiene esa línea con fuente, así que no calcula esta palanca.'**
+  String get learnRegionNoAcm;
+
+  /// No description provided for @learnStepPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'1) Fases: ferrita (0,022 % C) y cementita (6,70 % C)'**
+  String get learnStepPhases;
+
+  /// No description provided for @learnStepConstituents.
+  ///
+  /// In es, this message translates to:
+  /// **'2) Constituyentes: ferrita proeutectoide (0,022 % C) y perlita (0,76 % C)'**
+  String get learnStepConstituents;
+
+  /// No description provided for @learnStepHyper.
+  ///
+  /// In es, this message translates to:
+  /// **'2) Constituyentes: perlita (0,76 % C) y cementita proeutectoide (6,70 % C)'**
+  String get learnStepHyper;
+
+  /// No description provided for @learnStepTie.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea de enlace a la temperatura elegida'**
+  String get learnStepTie;
+
+  /// No description provided for @learnStepRemainder.
+  ///
+  /// In es, this message translates to:
+  /// **'El resto es {name}: {pct}.'**
+  String learnStepRemainder(String name, String pct);
+
+  /// No description provided for @learnLeverPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases (justo bajo 727 °C)'**
+  String get learnLeverPhases;
+
+  /// No description provided for @learnLeverPhasesAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Fases a {t} °C'**
+  String learnLeverPhasesAt(String t);
+
+  /// No description provided for @learnLeverConstituents.
+  ///
+  /// In es, this message translates to:
+  /// **'Constituyentes'**
+  String get learnLeverConstituents;
+
+  /// No description provided for @learnLeverSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuentes: diagrama Fe–Fe3C (Callister, Materials Science and Engineering), línea A3 de Grange (1961). Son fracciones de equilibrio: un enfriamiento rápido da otros resultados (ver diagramas TTT/CCT).'**
+  String get learnLeverSource;
+
+  /// No description provided for @learnMsIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Ms es la temperatura a la que empieza a formarse martensita al templar; Mf, a la que termina. FERROLAB calcula Ms con la fórmula de Andrews (1965) y el avance de la martensita con Koistinen–Marburger (1959): f = 1 − exp(−0,011·(Ms − T)). Como esa curva nunca llega exactamente al 100 %, Mf se toma como la temperatura del 99 %.'**
+  String get learnMsIntro;
+
+  /// No description provided for @learnMsComposition.
+  ///
+  /// In es, this message translates to:
+  /// **'Composición (% en masa)'**
+  String get learnMsComposition;
+
+  /// No description provided for @learnMsPresetNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Los materiales cargan su composición nominal (centro del rango AISI).'**
+  String get learnMsPresetNote;
+
+  /// No description provided for @learnMsQuench.
+  ///
+  /// In es, this message translates to:
+  /// **'Temperatura final del temple: {t} °C'**
+  String learnMsQuench(String t);
+
+  /// No description provided for @learnMsResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado paso a paso'**
+  String get learnMsResult;
+
+  /// No description provided for @learnMsSteps.
+  ///
+  /// In es, this message translates to:
+  /// **'Andrews (1965): Ms = 539 − 423 C − 30,4 Mn − 17,7 Ni − 12,1 Cr − 7,5 Mo − 7,5 Si + 10 Co'**
+  String get learnMsSteps;
+
+  /// No description provided for @learnMsBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Término constante'**
+  String get learnMsBase;
+
+  /// No description provided for @learnMsKm.
+  ///
+  /// In es, this message translates to:
+  /// **'Koistinen–Marburger (α = 0,011 °C⁻¹)'**
+  String get learnMsKm;
+
+  /// No description provided for @learnMsM50.
+  ///
+  /// In es, this message translates to:
+  /// **'M50 = Ms − ln 2 / α (50 % martensita)'**
+  String get learnMsM50;
+
+  /// No description provided for @learnMsM90.
+  ///
+  /// In es, this message translates to:
+  /// **'M90 = Ms − ln 10 / α (90 %)'**
+  String get learnMsM90;
+
+  /// No description provided for @learnMsMf.
+  ///
+  /// In es, this message translates to:
+  /// **'Mf = Ms − ln 100 / α (99 %)'**
+  String get learnMsMf;
+
+  /// No description provided for @learnMsMfBelow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mf queda por debajo de la temperatura ambiente: tras templar a 20 °C queda algo de austenita retenida.'**
+  String get learnMsMfBelow;
+
+  /// No description provided for @learnMsAtQuench.
+  ///
+  /// In es, this message translates to:
+  /// **'Templando hasta {t} °C: {m} de martensita y {ra} de austenita retenida (de la austenita que llegó a Ms sin transformarse).'**
+  String learnMsAtQuench(String t, String m, String ra);
+
+  /// No description provided for @learnMsAboveMs.
+  ///
+  /// In es, this message translates to:
+  /// **'A {t} °C todavía no se ha llegado a Ms: no se forma martensita.'**
+  String learnMsAboveMs(String t);
+
+  /// No description provided for @learnMsSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuentes: K. W. Andrews (1965), J. Iron Steel Inst. 203:721; D. P. Koistinen y R. E. Marburger (1959), Acta Metall. 7:59. Son fórmulas empíricas para aceros de baja aleación; el simulador usa exactamente las mismas.'**
+  String get learnMsSource;
+
+  /// No description provided for @learnTttIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Practica la lectura de diagramas TTT. Cada ejercicio usa el diagrama calculado del material y su respuesta la calcula el modelo cinético del simulador. Pulsa «Nuevos ejercicios» para practicar con otros casos.'**
+  String get learnTttIntro;
+
+  /// No description provided for @learnTttNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevos ejercicios'**
+  String get learnTttNew;
+
+  /// No description provided for @learnTttDiagram.
+  ///
+  /// In es, this message translates to:
+  /// **'Diagrama TTT'**
+  String get learnTttDiagram;
+
+  /// No description provided for @learnTttNote.
+  ///
+  /// In es, this message translates to:
+  /// **'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación a temperatura constante. La línea gruesa es el ejercicio marcado con el ojo: enfriamiento instantáneo hasta T, mantenimiento y temple.'**
+  String get learnTttNote;
+
+  /// No description provided for @learnTttPath.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejercicio'**
+  String get learnTttPath;
+
+  /// No description provided for @learnTttAxes.
+  ///
+  /// In es, this message translates to:
+  /// **'Eje x: tiempo a temperatura constante (s, escala logarítmica). Eje y: temperatura (°C). Modelo de Li et al. (1998), composición nominal y G ASTM {g} (supuesto).'**
+  String learnTttAxes(String g);
+
+  /// No description provided for @learnTttScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Aciertos: {right} de {answered} respondidas ({total} ejercicios)'**
+  String learnTttScore(int right, int answered, int total);
+
+  /// No description provided for @learnTttQHold.
+  ///
+  /// In es, this message translates to:
+  /// **'La probeta austenizada se lleva sin transformarse a {t} °C, se mantiene {hold} y se templa en agua hasta 20 °C. ¿Qué microestructura se obtiene?'**
+  String learnTttQHold(String t, String hold);
+
+  /// No description provided for @learnTttQStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Según el diagrama, ¿cuánto tarda en empezar la perlita (curva Ps) a {t} °C?'**
+  String learnTttQStart(String t);
+
+  /// No description provided for @learnTttQNose.
+  ///
+  /// In es, this message translates to:
+  /// **'¿A qué temperatura está la nariz de la curva de inicio de la perlita (Ps)?'**
+  String get learnTttQNose;
+
+  /// No description provided for @learnTttQMs.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por debajo de qué temperatura empieza a formarse martensita?'**
+  String get learnTttQMs;
+
+  /// No description provided for @learnTttShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en el diagrama'**
+  String get learnTttShow;
+
+  /// No description provided for @learnTttRight.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Correcto!'**
+  String get learnTttRight;
+
+  /// No description provided for @learnTttWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'No es correcto.'**
+  String get learnTttWrong;
+
+  /// No description provided for @learnTttAHold.
+  ///
+  /// In es, this message translates to:
+  /// **'A {t} °C las curvas dan: {times}. Tras {hold} el modelo calcula: {fractions}. La austenita que queda se vuelve martensita al templar por debajo de Ms = {ms} °C. Se nombran los constituyentes de 5 % o más.'**
+  String learnTttAHold(
+    String t,
+    String times,
+    String hold,
+    String fractions,
+    String ms,
+  );
+
+  /// No description provided for @learnTttAStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Se lee sobre la curva Ps a {t} °C: {time}.'**
+  String learnTttAStart(String t, String time);
+
+  /// No description provided for @learnTttANose.
+  ///
+  /// In es, this message translates to:
+  /// **'La nariz es el punto de menor tiempo de la curva Ps: {time} a {t} °C. Para evitar la perlita hay que enfriar más rápido que eso al pasar por esa zona.'**
+  String learnTttANose(String time, String t);
+
+  /// No description provided for @learnTttAMs.
+  ///
+  /// In es, this message translates to:
+  /// **'Ms = {ms} °C (Andrews). Las otras opciones son líneas distintas del diagrama: Bs = {bs} °C (inicio de bainita) y Ae1 = {ae1} °C (eutectoide).'**
+  String learnTttAMs(String ms, String bs, String ae1);
 }
 
 class _AppLocalizationsDelegate

@@ -263,3 +263,16 @@ def test_article_keywords_match_whole_words(client):
     """Hallazgo 2: «li» ya no casa con «aplica» ni con «límite»."""
     body = client.post("/api/v1/tutor/ask", json={"question": "¿Cómo se aplica el límite elástico en una línea?"}).json()
     assert "art-cct-abierto" not in body["related_slugs"]
+
+
+def test_learn_endpoints(client):
+    r = client.get("/api/v1/learn/lever", params={"carbon": 0.45}).json()
+    assert r["constituents"]["pearlite"] == pytest.approx(0.5799, abs=1e-4)
+    assert client.get("/api/v1/learn/lever", params={"carbon": 5}).status_code == 422
+    ms = client.get("/api/v1/learn/ms", params={"C": 0.45, "Mn": 0.75, "quench_c": 20}).json()
+    assert ms["ms_c"] == pytest.approx(325.9, abs=0.1) and 0 < ms["martensite_fraction"] < 1
+    pres = client.get("/api/v1/learn/presets").json()["items"]
+    assert [p["material_id"] for p in pres] == ["aisi_1045", "aisi_8620"] and pres[0]["composition"]["C"] == 0.465
+    ex = client.get("/api/v1/learn/ttt-exercises", params={"material_id": "aisi_8620", "seed": 3}).json()
+    assert ex["diagram"]["kind"] == "TTT" and len(ex["exercises"]) >= 4
+    assert client.get("/api/v1/learn/ttt-exercises", params={"material_id": "astm_a48_class_35"}).status_code == 404

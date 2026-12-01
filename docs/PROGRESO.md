@@ -1,13 +1,13 @@
 # Estado del proyecto FERROLAB
 
-**Fecha:** 19-11-2026 · **Engine:** 0.4.0 (modelos `ferrolab_metallurgy@1.1.0`) · **App:** 0.8.1 · **Dataset:** `0.2.0-dev+unreviewed` · **Protocolos:** 44 (ver `docs/PROTOCOLOS.md`)
+**Fecha:** 01-12-2026 · **Engine:** 0.4.0 (modelos `ferrolab_metallurgy@1.1.0`) · **App:** 0.9.0 · **Dataset:** `0.2.0-dev+unreviewed` · **Protocolos:** 44 (ver `docs/PROTOCOLOS.md`)
 
 ## 0. Publicado
 
 - **App web pública:** https://ferrolab-ckzk.onrender.com (Render, plan gratuito; se duerme tras ~15 min sin visitas y tarda ~1 min en despertar).
 - **Base de datos:** Supabase (us-east-1), usuario propio `ferrolab_app` sin privilegios de superusuario; 27 tablas con RLS de denegación por defecto. Se pausa tras una semana sin uso (plan gratuito).
 - **Modo:** `staging` (piloto público con contenido marcado «pendiente de revisión»; sin tokens de desarrollo).
-- **APK Android:** `dist/FERROLAB-0.8.1.apk` (solo HTTPS, servidor público preconfigurado, firma de pruebas; no se sube al repositorio).
+- **APK Android:** `dist/FERROLAB-0.9.0.apk` (solo HTTPS, servidor público preconfigurado, firma de pruebas; no se sube al repositorio).
 
 ## 1. Qué funciona (probado en este entorno)
 
@@ -17,10 +17,10 @@
 | Biblioteca de protocolos | 21 combinaciones (3 materiales × 7 tratamientos, con el **bonificado**; la fundición es la **ASTM A48 Clase 35**; solo normas ASTM y designaciones AISI (D-39)) con protocolo de referencia y variantes (41), etapas con horno, baño e igualación propios, fuentes y lo que falta investigar; selección automática, «Usar protocolo recomendado», niveles A/B/C y avisos agrupados (D-30 a D-33). | Auditoría automática de las 21 combinaciones (`tests/scientific/test_protocol_audit.py`) y E2E |
 | Base de datos | Tablas, CHECK/FK/únicos, RLS, auditoría solo-inserción, releases inmutables, publicar y revertir. | Pruebas con PostgreSQL 16 real |
 | API FastAPI | Endpoints públicos y admin, errores homogéneos, límites de tasa y tamaño, CORS, cabeceras de seguridad, OpenAPI exportado. | Pruebas de API, seguridad, admin y tutor |
-| App Flutter | Asistente, horno animado, resultados, **microscopio con microestructura generada, zoom ≈ 560×–3700×, barra de escala y medición de grano por intercepto** (D-28, D-35), **diagramas TTT/CCT interactivos**, aprender, práctica, historial, comparación, modo docente, ES/EN, claro/oscuro, panel admin. Web y Android. | `flutter analyze` sin problemas, pruebas Flutter, `flutter build web` y `flutter build apk` OK |
-| Recorrido completo | Estudiante en escritorio y móvil, local y contra la URL pública; panel admin con token de desarrollo. | E2E en Chromium: 40/40 y 4/4 |
+| App Flutter | Asistente, horno animado, resultados, **microscopio con microestructura generada, zoom ≈ 560×–3700×, barra de escala y medición de grano por intercepto** (D-28, D-35), **diagramas TTT/CCT interactivos**, aprender (con **regla de la palanca, Ms y Mf y ejercicios TTT** calculados por el motor, D-43), práctica, historial, comparación, modo docente, ES/EN, claro/oscuro, panel admin. Web y Android. | `flutter analyze` sin problemas, pruebas Flutter, `flutter build web` y `flutter build apk` OK |
+| Recorrido completo | Estudiante en escritorio y móvil, local y contra la URL pública; panel admin con token de desarrollo. | E2E en Chromium: 48/48 y 4/4 |
 
-Totales de la última ejecución: **Python 276/276**, **Flutter 30/30**, **E2E 40/40 + 4/4**.
+Totales de la última ejecución: **Python 263 superadas** (+25 de PostgreSQL omitidas sin `TEST_DATABASE_URL`), **Flutter 33/33**, **E2E 48/48 + 4/4**.
 
 ## 2. Limitaciones conocidas
 

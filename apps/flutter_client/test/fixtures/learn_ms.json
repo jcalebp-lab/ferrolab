@@ -1,0 +1,1 @@
+{"ms_c": 325.9, "base_c": 539.0, "terms": [{"element": "C", "wt_pct": 0.45, "coef": -423.0, "contribution": -190.3}, {"element": "Mn", "wt_pct": 0.75, "coef": -30.4, "contribution": -22.8}], "alpha": 0.011, "m50_c": 262.9, "m90_c": 116.6, "mf_c": -92.8, "mf_below_room": true, "quench_c": 20.0, "martensite_fraction": 0.9654, "retained_austenite": 0.0346}

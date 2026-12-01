@@ -122,6 +122,22 @@ class FerrolabRepository {
     return (j['items'] as List).map((e) => SourceRef.fromJson(e as Json)).toList();
   }
 
+  String _n(double v) => v.toStringAsFixed(3);
+
+  Future<LeverDto> lever(double carbon, {double? temperature}) async => LeverDto.fromJson(await api.get(
+      '/api/v1/learn/lever', query: {'carbon': _n(carbon), if (temperature != null) 'temperature_c': _n(temperature)}));
+
+  Future<MsDto> msMf(Map<String, double> composition, {double? quench}) async => MsDto.fromJson(await api.get(
+      '/api/v1/learn/ms', query: {for (final e in composition.entries) e.key: _n(e.value), if (quench != null) 'quench_c': _n(quench)}));
+
+  Future<List<LearnPreset>> learnPresets() async {
+    final j = await api.get('/api/v1/learn/presets');
+    return (j['items'] as List).cast<Json>().map(LearnPreset.fromJson).toList();
+  }
+
+  Future<TttExerciseSet> tttExercises(String materialId, int seed) async => TttExerciseSet.fromJson(
+      await api.get('/api/v1/learn/ttt-exercises', query: {'material_id': materialId, 'seed': '$seed'}));
+
   Future<List<MicrographDto>> micrographs(String locale) async {
     final j = await api.get('/api/v1/micrographs', query: {'locale': locale});
     return (j['items'] as List).map((e) => MicrographDto.fromJson(e as Json)).toList();

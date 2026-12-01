@@ -1176,6 +1176,282 @@
         ]
       }
     },
+    "/api/v1/learn/lever": {
+      "get": {
+        "operationId": "learn_lever_api_v1_learn_lever_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "carbon",
+            "required": true,
+            "schema": {
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "Carbon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "temperature_c",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1600,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Temperature C"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mn",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "Mn",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learn Lever",
+        "tags": [
+          "learn"
+        ]
+      }
+    },
+    "/api/v1/learn/ms": {
+      "get": {
+        "operationId": "learn_ms_api_v1_learn_ms_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "C",
+            "required": true,
+            "schema": {
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "title": "C",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Mn",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 5.0,
+              "minimum": 0.0,
+              "title": "Mn",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Si",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 5.0,
+              "minimum": 0.0,
+              "title": "Si",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Ni",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "title": "Ni",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Cr",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "title": "Cr",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Mo",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 5.0,
+              "minimum": 0.0,
+              "title": "Mo",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Co",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "title": "Co",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "quench_c",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000,
+                  "minimum": -200,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quench C"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learn Ms",
+        "tags": [
+          "learn"
+        ]
+      }
+    },
+    "/api/v1/learn/presets": {
+      "get": {
+        "operationId": "learn_presets_api_v1_learn_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Learn Presets",
+        "tags": [
+          "learn"
+        ]
+      }
+    },
+    "/api/v1/learn/ttt-exercises": {
+      "get": {
+        "operationId": "learn_ttt_api_v1_learn_ttt_exercises_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "material_id",
+            "required": false,
+            "schema": {
+              "default": "aisi_1045",
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "seed",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Seed",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Learn Ttt",
+        "tags": [
+          "learn"
+        ]
+      }
+    },
     "/api/v1/materials": {
       "get": {
         "operationId": "materials_api_v1_materials_get",

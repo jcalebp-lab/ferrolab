@@ -13,8 +13,11 @@ const _seriesDark = {'ferrite': Color(0xFF3987E5), 'pearlite': Color(0xFFD95926)
 
 /// Diagramas TTT y CCT calculados para el material, con la trayectoria de la práctica del estudiante.
 class TransformationDiagrams extends StatefulWidget {
-  const TransformationDiagrams({super.key, required this.diagrams});
+  const TransformationDiagrams({super.key, required this.diagrams, this.exercise = false});
   final List<DiagramDto> diagrams;
+
+  /// Modo ejercicio (Aprender): solo TTT, sin selector, y la curva es la del ejercicio, no la de la práctica.
+  final bool exercise;
   @override
   State<TransformationDiagrams> createState() => _TransformationDiagramsState();
 }
@@ -30,7 +33,9 @@ class _TransformationDiagramsState extends State<TransformationDiagrams> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final series = dark ? _seriesDark : _seriesLight;
     final ink = context.text.bodySmall?.color ?? Colors.grey;
+    final pathLabel = widget.exercise ? t.learnTttPath : t.diagYourPath;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (!widget.exercise) ...[
       SegmentedButton<String>(
         segments: [
           ButtonSegment(value: 'CCT', label: Text(t.diagCct)),
@@ -43,14 +48,17 @@ class _TransformationDiagramsState extends State<TransformationDiagrams> {
         }),
       ),
       const Gap(FlSpace.s),
-      Text(_kind == 'CCT' ? t.diagCctNote : t.diagTttNote, style: context.text.bodySmall),
+      ],
+      Text(widget.exercise ? t.learnTttNote : (_kind == 'CCT' ? t.diagCctNote : t.diagTttNote),
+          style: context.text.bodySmall),
       const Gap(FlSpace.s),
       // Leyenda (identidad nunca solo por color: las curvas llevan etiqueta directa).
       Wrap(spacing: FlSpace.m, runSpacing: FlSpace.xs, children: [
         for (final r in const ['ferrite', 'pearlite', 'bainite'])
           if (d.curves.any((c) => c.reaction == r && c.points.isNotEmpty))
             _LegendItem(color: series[r]!, label: t.constituent(r == 'ferrite' ? 'proeutectoid_ferrite' : r)),
-        _LegendItem(color: context.text.bodyLarge?.color ?? Colors.black, label: t.diagYourPath, thick: true),
+        if (d.userPath.isNotEmpty)
+          _LegendItem(color: context.text.bodyLarge?.color ?? Colors.black, label: pathLabel, thick: true),
       ]),
       const Gap(FlSpace.s),
       LayoutBuilder(builder: (context, c) {
@@ -64,17 +72,18 @@ class _TransformationDiagramsState extends State<TransformationDiagrams> {
           child: GestureDetector(
             onTapDown: (e) => setState(() => _hover = painter.nearestPathIndex(e.localPosition, size)),
             child: Semantics(
-              label: '${_kind == 'CCT' ? t.diagCct : t.diagTtt}. ${t.diagYourPath}',
+              label: '${_kind == 'CCT' ? t.diagCct : t.diagTtt}. $pathLabel',
               child: CustomPaint(size: size, painter: painter),
             ),
           ),
         );
       }),
       if (_hover != null && _hover! < d.userPath.length)
-        Text(t.diagPoint(_fmtTime(d.userPath[_hover!].$1), fmtNum(d.userPath[_hover!].$2.roundToDouble())),
+        Text('$pathLabel: t = ${_fmtTime(d.userPath[_hover!].$1)} · ${fmtNum(d.userPath[_hover!].$2.roundToDouble())} °C',
             style: context.text.bodyMedium),
       const Gap(FlSpace.xs),
-      Text(t.diagAxes((d.grain ?? 7).toStringAsFixed(1)), style: context.text.bodySmall),
+      Text(widget.exercise ? t.learnTttAxes((d.grain ?? 7).toStringAsFixed(0)) : t.diagAxes((d.grain ?? 7).toStringAsFixed(1)),
+          style: context.text.bodySmall),
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
         title: Text(t.diagTable),
@@ -88,6 +97,8 @@ class _TransformationDiagramsState extends State<TransformationDiagrams> {
     ]);
   }
 }
+
+String fmtTime(double s) => _fmtTime(s);
 
 String _fmtTime(double s) => s < 1 ? '${s.toStringAsFixed(2)} s' : (s < 120 ? '${s.toStringAsFixed(1)} s'
     : (s < 7200 ? '${(s / 60).toStringAsFixed(1)} min' : '${(s / 3600).toStringAsFixed(1)} h'));

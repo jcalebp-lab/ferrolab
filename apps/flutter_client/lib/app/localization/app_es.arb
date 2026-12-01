@@ -369,17 +369,6 @@
       }
     }
   },
-  "diagPoint": "Tu práctica: t = {time} · {temp} °C",
-  "@diagPoint": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "temp": {
-        "type": "String"
-      }
-    }
-  },
   "diagNose": "nariz: {time} a {temp} °C",
   "@diagNose": {
     "placeholders": {
@@ -706,5 +695,218 @@
       }
     }
   },
-  "pointCountNote": "± es el intervalo del 95 %: como los puntos de un mismo grano no son independientes, se calcula con el número de granos tocados, 1,96·√(p(1−p)/granos). Con granos grandes se tocan pocos y el intervalo se ensancha: por eso en el laboratorio se cuentan varios campos. Un constituyente minoritario (uno o dos granos) puede quedar fuera del campo. La imagen se genera para que su área coincida con el porcentaje calculado."
+  "pointCountNote": "± es el intervalo del 95 %: como los puntos de un mismo grano no son independientes, se calcula con el número de granos tocados, 1,96·√(p(1−p)/granos). Con granos grandes se tocan pocos y el intervalo se ensancha: por eso en el laboratorio se cuentan varios campos. Un constituyente minoritario (uno o dos granos) puede quedar fuera del campo. La imagen se genera para que su área coincida con el porcentaje calculado.",
+  "learnLever": "Regla de la palanca",
+  "learnMs": "Ms y Mf",
+  "learnTtt": "Ejercicios TTT",
+  "learnLeverIntro": "La regla de la palanca da la fracción en masa de cada fase en una región de dos fases. Se traza la línea de enlace (horizontal) a la temperatura de trabajo entre las dos fases y W(fase) = brazo opuesto / longitud total; por ejemplo W(perlita) = (C0 − Cα) / (C0,76 − Cα). Datos del diagrama Fe–Fe3C usados por el simulador: eutectoide 0,76 % C a 727 °C, ferrita 0,022 % C, cementita 6,70 % C.",
+  "learnLeverInputs": "Datos del acero",
+  "learnLeverCarbon": "Carbono: {c} % C",
+  "@learnLeverCarbon": {
+    "placeholders": {
+      "c": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLeverInter": "Calcular entre A1 y A3 (ferrita + austenita)",
+  "learnLeverInterHint": "Con la línea A3 de Grange (1961), la misma del simulador.",
+  "learnLeverInterHyper": "Solo para aceros hipoeutectoides (C < 0,76 %): para C ≥ 0,76 % haría falta la línea Acm, que el simulador no tiene con fuente.",
+  "learnLeverTemp": "Temperatura: {t} °C",
+  "@learnLeverTemp": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLeverResult": "Resultado paso a paso",
+  "learnRegionFerrite": "C ≤ 0,022 %: todo es ferrita, no hay dos fases (no se aplica la palanca).",
+  "learnRegionHypo": "Acero hipoeutectoide (C < 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):",
+  "learnRegionHyper": "Acero hipereutectoide (C > 0,76 %). Justo por debajo de 727 °C, en equilibrio (enfriamiento muy lento):",
+  "learnRegionInter": "Región intercrítica ferrita + austenita: la línea de enlace va de la ferrita (0,022 % C) a la austenita, cuyo carbono está sobre la línea A3.",
+  "learnRegionAustenite": "Por encima de A3 = {a3} °C: 100 % austenita. No hay dos fases, así que no se aplica la palanca.",
+  "@learnRegionAustenite": {
+    "placeholders": {
+      "a3": {
+        "type": "String"
+      }
+    }
+  },
+  "learnRegionNoAcm": "Por encima de 727 °C este acero está en austenita o austenita + cementita según la línea Acm; el simulador no tiene esa línea con fuente, así que no calcula esta palanca.",
+  "learnStepPhases": "1) Fases: ferrita (0,022 % C) y cementita (6,70 % C)",
+  "learnStepConstituents": "2) Constituyentes: ferrita proeutectoide (0,022 % C) y perlita (0,76 % C)",
+  "learnStepHyper": "2) Constituyentes: perlita (0,76 % C) y cementita proeutectoide (6,70 % C)",
+  "learnStepTie": "Línea de enlace a la temperatura elegida",
+  "learnStepRemainder": "El resto es {name}: {pct}.",
+  "@learnStepRemainder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLeverPhases": "Fases (justo bajo 727 °C)",
+  "learnLeverPhasesAt": "Fases a {t} °C",
+  "@learnLeverPhasesAt": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnLeverConstituents": "Constituyentes",
+  "learnLeverSource": "Fuentes: diagrama Fe–Fe3C (Callister, Materials Science and Engineering), línea A3 de Grange (1961). Son fracciones de equilibrio: un enfriamiento rápido da otros resultados (ver diagramas TTT/CCT).",
+  "learnMsIntro": "Ms es la temperatura a la que empieza a formarse martensita al templar; Mf, a la que termina. FERROLAB calcula Ms con la fórmula de Andrews (1965) y el avance de la martensita con Koistinen–Marburger (1959): f = 1 − exp(−0,011·(Ms − T)). Como esa curva nunca llega exactamente al 100 %, Mf se toma como la temperatura del 99 %.",
+  "learnMsComposition": "Composición (% en masa)",
+  "learnMsPresetNote": "Los materiales cargan su composición nominal (centro del rango AISI).",
+  "learnMsQuench": "Temperatura final del temple: {t} °C",
+  "@learnMsQuench": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMsResult": "Resultado paso a paso",
+  "learnMsSteps": "Andrews (1965): Ms = 539 − 423 C − 30,4 Mn − 17,7 Ni − 12,1 Cr − 7,5 Mo − 7,5 Si + 10 Co",
+  "learnMsBase": "Término constante",
+  "learnMsKm": "Koistinen–Marburger (α = 0,011 °C⁻¹)",
+  "learnMsM50": "M50 = Ms − ln 2 / α (50 % martensita)",
+  "learnMsM90": "M90 = Ms − ln 10 / α (90 %)",
+  "learnMsMf": "Mf = Ms − ln 100 / α (99 %)",
+  "learnMsMfBelow": "Mf queda por debajo de la temperatura ambiente: tras templar a 20 °C queda algo de austenita retenida.",
+  "learnMsAtQuench": "Templando hasta {t} °C: {m} de martensita y {ra} de austenita retenida (de la austenita que llegó a Ms sin transformarse).",
+  "@learnMsAtQuench": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "m": {
+        "type": "String"
+      },
+      "ra": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMsAboveMs": "A {t} °C todavía no se ha llegado a Ms: no se forma martensita.",
+  "@learnMsAboveMs": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMsSource": "Fuentes: K. W. Andrews (1965), J. Iron Steel Inst. 203:721; D. P. Koistinen y R. E. Marburger (1959), Acta Metall. 7:59. Son fórmulas empíricas para aceros de baja aleación; el simulador usa exactamente las mismas.",
+  "learnTttIntro": "Practica la lectura de diagramas TTT. Cada ejercicio usa el diagrama calculado del material y su respuesta la calcula el modelo cinético del simulador. Pulsa «Nuevos ejercicios» para practicar con otros casos.",
+  "learnTttNew": "Nuevos ejercicios",
+  "learnTttDiagram": "Diagrama TTT",
+  "learnTttNote": "TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación a temperatura constante. La línea gruesa es el ejercicio marcado con el ojo: enfriamiento instantáneo hasta T, mantenimiento y temple.",
+  "learnTttPath": "Ejercicio",
+  "learnTttAxes": "Eje x: tiempo a temperatura constante (s, escala logarítmica). Eje y: temperatura (°C). Modelo de Li et al. (1998), composición nominal y G ASTM {g} (supuesto).",
+  "@learnTttAxes": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttScore": "Aciertos: {right} de {answered} respondidas ({total} ejercicios)",
+  "@learnTttScore": {
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "learnTttQHold": "La probeta austenizada se lleva sin transformarse a {t} °C, se mantiene {hold} y se templa en agua hasta 20 °C. ¿Qué microestructura se obtiene?",
+  "@learnTttQHold": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "hold": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttQStart": "Según el diagrama, ¿cuánto tarda en empezar la perlita (curva Ps) a {t} °C?",
+  "@learnTttQStart": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttQNose": "¿A qué temperatura está la nariz de la curva de inicio de la perlita (Ps)?",
+  "learnTttQMs": "¿Por debajo de qué temperatura empieza a formarse martensita?",
+  "learnTttShow": "Ver en el diagrama",
+  "learnTttRight": "¡Correcto!",
+  "learnTttWrong": "No es correcto.",
+  "learnTttAHold": "A {t} °C las curvas dan: {times}. Tras {hold} el modelo calcula: {fractions}. La austenita que queda se vuelve martensita al templar por debajo de Ms = {ms} °C. Se nombran los constituyentes de 5 % o más.",
+  "@learnTttAHold": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "hold": {
+        "type": "String"
+      },
+      "fractions": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttAStart": "Se lee sobre la curva Ps a {t} °C: {time}.",
+  "@learnTttAStart": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttANose": "La nariz es el punto de menor tiempo de la curva Ps: {time} a {t} °C. Para evitar la perlita hay que enfriar más rápido que eso al pasar por esa zona.",
+  "@learnTttANose": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "learnTttAMs": "Ms = {ms} °C (Andrews). Las otras opciones son líneas distintas del diagrama: Bs = {bs} °C (inicio de bainita) y Ae1 = {ae1} °C (eutectoide).",
+  "@learnTttAMs": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      },
+      "bs": {
+        "type": "String"
+      },
+      "ae1": {
+        "type": "String"
+      }
+    }
+  }
 }
