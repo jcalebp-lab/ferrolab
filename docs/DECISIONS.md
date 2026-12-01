@@ -89,3 +89,12 @@ Precedencia aplicada (README §6): **seguridad/ley/licencia > evidencia científ
 - **Regla de la palanca:** fases y constituyentes justo bajo 727 °C (hipo e hipereutectoides) y región intercrítica α + γ de los hipoeutectoides, con la sustitución numérica paso a paso. Por encima de 727 °C con C ≥ 0,76 % no se calcula: haría falta la línea Acm, que no tiene fuente en el motor.
 - **Ms y Mf:** Ms término a término; M50, M90 y Mf como las temperaturas del 50, 90 y 99 % de martensita (la curva de Koistinen–Marburger nunca llega al 100 %); fracción de martensita y austenita retenida a la temperatura final del temple.
 - **Ejercicios TTT:** generados de forma determinista a partir de una semilla (SHA-256, sin `random`, GATE-C7) sobre el diagrama TTT del modelo de Li (composición nominal, G ASTM 7 supuesto). La respuesta de «mantener a T y templar» la calcula la integración cinética del motor; se nombran los constituyentes de 5 % o más. También: leer el inicio de la perlita, la nariz de la curva Ps y la Ms.
+
+## D-44 · Configuración de Claude Code para el proyecto (plugin claude-code-setup)
+- Recomendaciones del plugin oficial `claude-code-setup` (Anthropic), aplicadas y guardadas en el repositorio para que valgan en cualquier sesión:
+  - `CLAUDE.md`: reglas del proyecto (español sencillo, no inventar datos, ASTM/AISI, motor determinista, migraciones, comandos).
+  - Hooks en `.claude/settings.json`: `protect_files.py` bloquea editar migraciones ya aplicadas (las que están en git) y archivos `.env`; `ruff_check.py` revisa cada `.py` editado y avisa de errores sin cambiar nada.
+  - Habilidad `/publicar-version x.y.z` (`.claude/skills/publicar-version`): versión, pruebas, documentos, git, Render, verificación pública y APK.
+  - Agente `revisor-cientifico` (`.claude/agents`): solo lectura; comprueba que cada cifra nueva tenga fuente.
+  - Conector `context7` (`.mcp.json`): documentación actualizada de Flutter, FastAPI y demás bibliotecas. Claude Code pide aprobarlo la primera vez.
+- Los hooks no cubren cambios hechos con comandos de terminal; la regla sigue escrita en `CLAUDE.md`.
