@@ -10,10 +10,10 @@ from __future__ import annotations
 MESSAGES: dict[str, tuple[str, str]] = {
     # --- bloqueantes -------------------------------------------------------
     "TEMPERATURE_ABOVE_PHYSICAL_LIMIT": (
-        "La temperatura elegida ({temperature_c} °C) alcanza o supera el inicio de fusión de este "
-        "material ({limit_c} °C): empezaría a fundirse y un tratamiento térmico no tiene sentido.",
-        "The selected temperature ({temperature_c} °C) reaches or exceeds this material's melting "
-        "onset ({limit_c} °C): it would start to melt, so a heat treatment makes no sense.",
+        "La temperatura elegida ({temperature_c} °C) alcanza o supera el inicio de fusión estimado de "
+        "este material ({limit_c} °C): empezaría a fundirse y un tratamiento térmico no tiene sentido.",
+        "The selected temperature ({temperature_c} °C) reaches or exceeds this material's estimated "
+        "melting onset ({limit_c} °C): it would start to melt, so a heat treatment makes no sense.",
     ),
     "TEMPERATURE_OUTSIDE_PROTOCOL_RANGE": (
         "La temperatura excede el rango documentado para este protocolo ({min_c}–{max_c} °C).",
@@ -193,12 +193,12 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "and phase fractions are not given. Constituents are shown.",
     ),
     "WHY_STRENGTH_UNTEMPERED": (
-        "No se estima: la pieza tiene martensita sin revenir, que es frágil. La correlación dureza → resistencia "
-        "(Pavlina y Van Tyne) supone un acero que se deforma antes de romperse, y aquí rompería antes de fluir. "
-        "Para obtener una resistencia útil hay que revenirla (o usar «Temple y revenido»).",
-        "Not estimated: the part contains untempered martensite, which is brittle. The hardness → strength "
-        "correlation (Pavlina and Van Tyne) assumes a steel that deforms before breaking; this one would fracture "
-        "before yielding. Temper it (or use «Quench and temper») to get a usable strength.",
+        "No se estima: la pieza tiene martensita sin revenir, que es frágil, y FERROLAB no le aplica la correlación "
+        "dureza → resistencia de Pavlina y Van Tyne (decisión prudente del proyecto, D-46). Para obtener una "
+        "resistencia útil hay que revenirla (o usar «Temple y revenido»).",
+        "Not estimated: the part contains untempered martensite, which is brittle, and FERROLAB does not apply the "
+        "Pavlina and Van Tyne hardness → strength correlation to it (a cautious project decision, D-46). Temper it "
+        "(or use «Quench and temper») to get a usable strength.",
     ),
     "WHY_STRENGTH_HV_RANGE": (
         "La dureza calculada queda fuera del rango de la correlación de Pavlina y Van Tyne (129–632 HV para fluencia y "
@@ -240,9 +240,9 @@ MESSAGES: dict[str, tuple[str, str]] = {
     ),
     "MODEL_TEMPER_ABOVE_AE1": (
         "Esta temperatura supera A1 (Ae1 del acero, ver «Temperaturas críticas»): la pieza se vuelve a austenizar "
-        "en parte, y esa austenita nueva forma al enfriar ferrita, perlita o martensita fresca sin revenir. Ya no es "
+        "en parte o del todo, y esa austenita nueva forma al enfriar ferrita, perlita o martensita fresca sin revenir. Ya no es "
         "un revenido: para revenir hay que quedarse por debajo de A1.",
-        "This temperature is above A1 (the steel's Ae1, see «Critical temperatures»): the part partly re-austenitizes, "
+        "This temperature is above A1 (the steel's Ae1, see «Critical temperatures»): the part partly or fully re-austenitizes, "
         "and that new austenite forms ferrite, pearlite or fresh untempered martensite on cooling. It is no longer "
         "tempering: to temper, stay below A1.",
     ),
@@ -277,9 +277,11 @@ MESSAGES: dict[str, tuple[str, str]] = {
     ),
     "MODEL_MEDIUM_SEVERITY_RANGE": (
         "La banda de incertidumbre incluye el rango publicado de severidad del medio según su agitación "
-        "(Grossmann H: agua 1,0 quieta – 4,0 violenta, valor central 2,0 con agitación fuerte; aceite 0,25–1,0).",
+        "(Grossmann H: agua 1,0 quieta – 4,0 violenta, valor nominal 2,0 = extremo superior de «agitación "
+        "fuerte», 1,6–2,0; aceite 0,25 quieto – 1,1 violento).",
         "The uncertainty band includes the published severity range of the medium by agitation (Grossmann H: "
-        "water 1.0 still – 4.0 violent, central value 2.0 with strong agitation; oil 0.25–1.0).",
+        "water 1.0 still – 4.0 violent, nominal value 2.0 = upper end of «strong agitation», 1.6–2.0; "
+        "oil 0.25 still – 1.1 violent).",
     ),
     "CAST_IRON_ILLUSTRATION_ONLY": (
         "Fundición gris: no hay modelo cinético validado; la microestructura se muestra como ilustración cualitativa.",

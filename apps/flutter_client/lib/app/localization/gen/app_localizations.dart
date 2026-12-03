@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbStep1Body.
   ///
   /// In es, this message translates to:
-  /// **'Tres materiales reales y seis tratamientos. No todas las combinaciones están respaldadas: FERROLAB te dice por qué.'**
+  /// **'Tres materiales reales y siete tratamientos. No todas las combinaciones están respaldadas: FERROLAB te dice por qué.'**
   String get onbStep1Body;
 
   /// No description provided for @onbStep2Title.
@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourceUnverified.
   ///
   /// In es, this message translates to:
-  /// **'Referencia no verificada por el proyecto'**
+  /// **'Obra citada; el proyecto no la ha cotejado en línea'**
   String get sourceUnverified;
 
   /// No description provided for @sourceVerified.
@@ -1193,7 +1193,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceIncorrect.
   ///
   /// In es, this message translates to:
-  /// **'No exactamente'**
+  /// **'No exactamente.'**
   String get practiceIncorrect;
 
   /// No description provided for @practiceScore.
@@ -1304,18 +1304,6 @@ abstract class AppLocalizations {
   /// **'Reducir movimiento'**
   String get settingsReduceMotion;
 
-  /// No description provided for @settingsSound.
-  ///
-  /// In es, this message translates to:
-  /// **'Sonido'**
-  String get settingsSound;
-
-  /// No description provided for @settingsSoundNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin sonidos en esta versión.'**
-  String get settingsSoundNote;
-
   /// No description provided for @settingsAchievements.
   ///
   /// In es, this message translates to:
@@ -1358,24 +1346,6 @@ abstract class AppLocalizations {
   /// **'Acerca de'**
   String get settingsAbout;
 
-  /// No description provided for @settingsAdmin.
-  ///
-  /// In es, this message translates to:
-  /// **'Panel de administración'**
-  String get settingsAdmin;
-
-  /// No description provided for @settingsNotifications.
-  ///
-  /// In es, this message translates to:
-  /// **'Notificaciones'**
-  String get settingsNotifications;
-
-  /// No description provided for @settingsNotificationsNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Desactivadas. FERROLAB no envía recordatorios.'**
-  String get settingsNotificationsNote;
-
   /// No description provided for @sourcesTitle.
   ///
   /// In es, this message translates to:
@@ -1403,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @achAllTreatments.
   ///
   /// In es, this message translates to:
-  /// **'Probaste los seis tratamientos'**
+  /// **'Probaste los siete tratamientos'**
   String get achAllTreatments;
 
   /// No description provided for @achPractice.
@@ -3173,7 +3143,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelCriticalNote.
   ///
   /// In es, this message translates to:
-  /// **'Temperaturas de equilibrio que usa el modelo (Grange 1961). Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.'**
+  /// **'Ae1 y Ae3 son temperaturas de equilibrio (Grange 1961); Bs sale del modelo de Li y Ms de Andrews. Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.'**
   String get modelCriticalNote;
 
   /// No description provided for @resultsComputedLead.
@@ -3205,6 +3175,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fuentes'**
   String get factSources;
+
+  /// No description provided for @paramsFixErrors.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrige los valores marcados en rojo para continuar: un valor inválido no se cambia por otro sin avisarte.'**
+  String get paramsFixErrors;
+
+  /// No description provided for @compatOutOfRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera del rango del protocolo'**
+  String get compatOutOfRange;
+
+  /// No description provided for @resultsShareLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar enlace'**
+  String get resultsShareLink;
+
+  /// No description provided for @resultsLinkCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado: al abrirlo se repite esta simulación.'**
+  String get resultsLinkCopied;
+
+  /// No description provided for @shareInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El enlace no es válido o está incompleto.'**
+  String get shareInvalid;
+
+  /// No description provided for @shareLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando la simulación compartida…'**
+  String get shareLoading;
+
+  /// No description provided for @compareStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get compareStatus;
+
+  /// No description provided for @compareCompat.
+  ///
+  /// In es, this message translates to:
+  /// **'Compatibilidad'**
+  String get compareCompat;
+
+  /// No description provided for @comparePoints.
+  ///
+  /// In es, this message translates to:
+  /// **'puntos %'**
+  String get comparePoints;
+
+  /// No description provided for @compareNoDiff.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna cifra calculada cambia entre A y B (o una de las dos no tiene cifras: mira las filas con —).'**
+  String get compareNoDiff;
+
+  /// No description provided for @pTemperTemp.
+  ///
+  /// In es, this message translates to:
+  /// **'Temperatura de revenido'**
+  String get pTemperTemp;
+
+  /// No description provided for @pTemperHold.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo de revenido'**
+  String get pTemperHold;
+
+  /// No description provided for @lpLimitationsOne.
+  ///
+  /// In es, this message translates to:
+  /// **'1 aviso agrupado por causa'**
+  String get lpLimitationsOne;
 }
 
 class _AppLocalizationsDelegate

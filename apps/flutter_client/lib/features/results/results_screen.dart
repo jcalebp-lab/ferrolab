@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n.dart';
 import '../../app/providers.dart';
+import '../../core/config.dart';
 import '../../core/design_system/tokens.dart';
+import '../../shared/models/activity_code.dart';
 import '../../shared/models/models.dart';
 import '../../shared/widgets/widgets.dart';
 import '../ai_tutor/tutor_sheet.dart';
@@ -21,7 +24,8 @@ class ResultsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final r = fromHistory ?? ref.watch(simulationProvider).result;
+    // Tras recargar la página el estado en memoria se pierde: se muestra la última simulación ejecutada.
+    final r = fromHistory ?? ref.watch(simulationProvider).result ?? ref.watch(lastRunProvider);
     if (r == null) {
       return Scaffold(appBar: AppBar(), body: Center(
         child: FilledButton(onPressed: () => context.go('/lab/material'), child: Text(t.homeStart))));
@@ -196,7 +200,7 @@ class _StatusHeader extends StatelessWidget {
           EvidenceLevel.validated || EvidenceLevel.boundedEstimate => context.fl.evidenceValidatedBg,
           _ => context.fl.evidenceLimitedBg,
         }),
-        CompatBadge(r.compatibility),
+        CompatBadge(r.compatibility, outOfRange: r.warnings.any((w) => w.code == 'OUTSIDE_PROTOCOL_RANGE')),
       ]),
       const Gap(FlSpace.m),
       if (r.status == SimulationStatus.insufficientEvidence) ...[
@@ -417,7 +421,7 @@ class _Foundation extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(m.attribution, style: context.text.bodyMedium),
                     Text('${m.author} · ${m.licenseCode} — ${m.licenseUrl}', style: context.text.bodySmall),
-                    if (m.pageUrl != null) SelectableText(m.pageUrl!, style: context.text.bodySmall),
+                    if (m.pageUrl != null) SelectionArea(child: Text(m.pageUrl!, style: context.text.bodySmall)),
                   ]),
                 ),
             ],
@@ -462,6 +466,15 @@ class _KeepLearning extends ConsumerWidget {
           label: Text(t.resultsWhatIf),
         ),
         OutlinedButton.icon(
+          key: const Key('shareLink'),
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: shareLink(r.input)));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.resultsLinkCopied)));
+          },
+          icon: const Icon(Icons.link),
+          label: Text(t.resultsShareLink),
+        ),
+        OutlinedButton.icon(
           onPressed: () {
             ref.read(historyProvider.notifier).save(r);
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.resultsSaved)));
@@ -471,7 +484,7 @@ class _KeepLearning extends ConsumerWidget {
         ),
         OutlinedButton.icon(
           onPressed: () {
-            Clipboard.setData(ClipboardData(text: _summary(context)));
+            Clipboard.setData(ClipboardData(text: _summary(context, ref)));
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.resultsCopied)));
           },
           icon: const Icon(Icons.copy_all_outlined),
@@ -487,11 +500,11 @@ class _KeepLearning extends ConsumerWidget {
   }
 
   /// Exportación de texto (FR-24): incluye versiones, advertencias y fuentes.
-  String _summary(BuildContext context) {
+  String _summary(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final b = StringBuffer()
       ..writeln('FERROLAB — ${t.resultsTitle}')
-      ..writeln('${r.materialName} · ${r.input.treatmentId} · ${fmtNum(r.input.targetTemperatureC)} °C · ${fmtNum(r.input.holdTimeMin)} min')
+      ..writeln('${r.materialName} · ${treatmentName(ref, r.input.treatmentId)} · ${fmtNum(r.input.targetTemperatureC)} °C · ${fmtNum(r.input.holdTimeMin)} min')
       ..writeln('${t.status(r.status)} · ${t.compat(r.compatibility)}')
       ..writeln('dataset=${r.datasetVersion} protocol=${r.protocolVersion ?? '-'} engine=${r.engineVersion} model=${r.modelVersion ?? '-'}');
     for (final q in r.quantities) {
@@ -509,22 +522,38 @@ class _KeepLearning extends ConsumerWidget {
     return b.toString();
   }
 
-  void _whatIf(BuildContext context, WidgetRef ref) {
+  Future<void> _whatIf(BuildContext context, WidgetRef ref) async {
     final t = context.t;
     final i = r.input;
+    SimulationInput same({double? temp, double? hold}) => SimulationInput(materialId: i.materialId,
+        treatmentId: i.treatmentId, initialConditionId: i.initialConditionId, protocolId: i.protocolId,
+        targetTemperatureC: temp ?? i.targetTemperatureC, holdTimeMin: hold ?? i.holdTimeMin,
+        bathTemperatureC: i.bathTemperatureC, bathTimeMin: i.bathTimeMin, priorMode: i.priorMode);
+    // Otro tratamiento: con SU protocolo de referencia (no con la temperatura de este, que no tendría sentido).
+    List<PairDto> pairs;
+    Map<String, String> names;
+    try {
+      pairs = (await ref.read(pairsProvider(i.materialId).future)).items;
+      names = {for (final x in await ref.read(treatmentsProvider.future)) x.id: x.name};
+    } on Object {
+      pairs = const [];
+      names = const {};
+    }
     final options = <(String, SimulationInput)>[
       for (final d in const [-50.0, 50.0])
         if (i.targetTemperatureC + d >= 20 && i.targetTemperatureC + d <= 1600)
-          ('${d > 0 ? '+' : ''}${fmtNum(d)} °C', SimulationInput(materialId: i.materialId, treatmentId: i.treatmentId,
-              initialConditionId: i.initialConditionId, targetTemperatureC: i.targetTemperatureC + d, holdTimeMin: i.holdTimeMin)),
-      ('${t.paramsHold} ×2', SimulationInput(materialId: i.materialId, treatmentId: i.treatmentId,
-          initialConditionId: i.initialConditionId, targetTemperatureC: i.targetTemperatureC, holdTimeMin: i.holdTimeMin * 2)),
-      for (final tr in const ['quench', 'temper', 'quench_temper', 'anneal', 'normalize', 'austemper', 'martemper'])
-        if (tr != i.treatmentId)
-          (tr, SimulationInput(materialId: i.materialId, treatmentId: tr, initialConditionId: i.initialConditionId,
-              targetTemperatureC: i.targetTemperatureC, holdTimeMin: i.holdTimeMin)),
+          ('${d > 0 ? '+' : ''}${fmtNum(d)} °C', same(temp: i.targetTemperatureC + d)),
+      if (i.holdTimeMin > 0) ('${t.paramsHold} ×2', same(hold: i.holdTimeMin * 2)),
+      for (final p in pairs)
+        if (p.treatmentId != i.treatmentId && p.referenceProtocol != null)
+          (names[p.treatmentId] ?? p.name, SimulationInput(materialId: i.materialId, treatmentId: p.treatmentId,
+              protocolId: p.referenceProtocol!.id,
+              targetTemperatureC: p.referenceProtocol!.param('furnace_temperature')?.ref ??
+                  p.referenceProtocol!.param('furnace_temperature')?.max ?? i.targetTemperatureC,
+              holdTimeMin: p.referenceProtocol!.param('hold_time')?.ref ?? 0,
+              bathTemperatureC: p.referenceProtocol!.param('bath_temperature')?.ref)),
     ];
-    final names = {for (final x in ref.read(treatmentsProvider).value ?? <TreatmentDto>[]) x.id: x.name};
+    if (!context.mounted) return;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -535,7 +564,7 @@ class _KeepLearning extends ConsumerWidget {
         for (final (label, input) in options)
           ListTile(
             leading: const Icon(Icons.compare_arrows),
-            title: Text(names[label] ?? label),
+            title: Text(label),
             onTap: () async {
               Navigator.pop(c);
               try {
@@ -563,9 +592,13 @@ class _GeneratedMicroSummary extends StatelessWidget {
     final t = context.t;
     final hasPicture = spec['family'] == 'gray_cast_iron' || spec['fractions'] != null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Notice(spec['quantitative'] == true ? t.microGeneratedNote : t.microQualitativeNote, kind: 'info',
-          icon: Icons.brush_outlined),
-      const Gap(FlSpace.s),
+      // Sin dibujo solo se explica el motivo (antes decía «ilustración» y «no se dibuja» a la vez); la nota de
+      // matriz y grafito es solo para la fundición gris.
+      if (hasPicture) ...[
+        Notice(spec['quantitative'] == true ? t.microGeneratedNote : t.microQualitativeNote, kind: 'info',
+            icon: Icons.brush_outlined),
+        const Gap(FlSpace.s),
+      ],
       if (!hasPicture)
         Notice(t.microReason(spec['reason'] as String? ?? 'not_computed'), kind: 'limitation',
             icon: Icons.image_not_supported_outlined)
@@ -691,4 +724,67 @@ String? computedOutcome(BuildContext context, Map<QuantityCode, QuantityResult> 
     parts.add(shrc != null ? t.resultsComputedHardness2(center, '${shrc.round()} HRC') : t.resultsComputedHardness(center));
   }
   return parts.isEmpty ? null : '${parts.join('. ')}.';
+}
+
+
+/// Enlace compartible a una simulación: abre FERROLAB y la vuelve a calcular con la misma configuración.
+String shareLink(SimulationInput i) {
+  final base = kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : '${AppConfig.apiBaseUrl}/';
+  return '$base#/sim/${ActivityCode.encode(i)}';
+}
+
+/// Abre un enlace compartido (`#/sim/<código>`): carga la configuración, la calcula y muestra los resultados.
+class SharedSimulationScreen extends ConsumerStatefulWidget {
+  const SharedSimulationScreen({super.key, required this.code});
+  final String code;
+  @override
+  ConsumerState<SharedSimulationScreen> createState() => _SharedSimulationScreenState();
+}
+
+class _SharedSimulationScreenState extends ConsumerState<SharedSimulationScreen> {
+  bool _invalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_open);
+  }
+
+  Future<void> _open() async {
+    final input = ActivityCode.decode(widget.code);
+    if (input == null) {
+      setState(() => _invalid = true);
+      return;
+    }
+    final n = ref.read(simulationProvider.notifier)..loadConfig(input);
+    final r = await n.run();
+    if (!mounted) return;
+    if (r == null) {
+      setState(() => _invalid = true);
+    } else {
+      context.go('/lab/results');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final err = ref.watch(simulationProvider).error;
+    return Scaffold(
+      appBar: AppBar(title: Text(t.resultsTitle)),
+      body: Center(
+        child: _invalid
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                if (err != null) ErrorView(error: err, onRetry: _open) else Text(t.shareInvalid),
+                const Gap(FlSpace.m),
+                FilledButton(onPressed: () => context.go('/lab/material'), child: Text(t.homeStart)),
+              ])
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                const CircularProgressIndicator(),
+                const Gap(FlSpace.m),
+                Text(t.shareLoading),
+              ]),
+      ),
+    );
+  }
 }

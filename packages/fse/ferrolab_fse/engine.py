@@ -186,6 +186,10 @@ class _Checked:
 ASSUMPTION_NOTES = {"MODEL_GRAIN_LEE", "MODEL_GRAIN_EXTRAPOLATED"}  # se explican en la tarjeta de grano y en los supuestos
 
 
+# Notas del modelo que significan «con esta práctica el modelo no da cifras válidas» (D-47).
+MODEL_INVALID_NOTES = ("MODEL_NO_AUSTENITIZATION", "MODEL_TEMPER_ABOVE_AE1", "MODEL_TEMPER_OUTSIDE_VALIDITY")
+
+
 class ScientificEngine:
     def __init__(self, snapshot: DatasetSnapshot) -> None:
         self.snapshot = snapshot
@@ -249,10 +253,17 @@ class ScientificEngine:
     @staticmethod
     def _model_outside(resolved: PR.Resolved, treatment_id: TreatmentId, is_steel: bool) -> bool:
         """¿Algún parámetro fuera de rango invalida el modelo? En aceros, el sostenimiento de austenización no
-        cambia la cinética (se supone austenización completa): solo avisa. En el revenido sí cuenta (Kang & Lee)."""
-        return any(p.outside and not (p.key == "hold_time" and is_steel
-                                      and treatment_id not in (TreatmentId.TEMPER, TreatmentId.QUENCH_TEMPER))
-                   for p in resolved.params.values())
+        cambia la cinética (se supone austenización completa): solo avisa. En el revenido sí cuenta (Kang & Lee).
+        La temperatura del horno fuera del rango del protocolo tampoco anula las cifras en aceros (D-47): el propio
+        modelo decide si es válido (sin austenización, intercrítico, sobrecalentamiento, revenido fuera de Kang y Lee
+        o por encima de A1) y lo avisa."""
+        def soft(p) -> bool:
+            if not is_steel:
+                return False
+            if p.key == "furnace_temperature":
+                return True
+            return p.key == "hold_time" and treatment_id not in (TreatmentId.TEMPER, TreatmentId.QUENCH_TEMPER)
+        return any(p.outside and not soft(p) for p in resolved.params.values())
 
     @staticmethod
     def _is_legacy(protocol: Protocol | None) -> bool:
@@ -575,6 +586,8 @@ class ScientificEngine:
                         ctx.warn(note, "limitation" if note in ("MODEL_NO_AUSTENITIZATION", "MODEL_TEMPER_ABOVE_AE1",
                                                                 "MODEL_OVERHEATING", "MODEL_TEMPER_OUTSIDE_VALIDITY")
                                  else "info", group="model")
+                    if level == "A" and any(n in practice.notes for n in MODEL_INVALID_NOTES):
+                        level = "B"  # el propio modelo no aplica a esta práctica: no se presenta como «válido»
                     if treatment.id == TreatmentId.MARTEMPER and practice.fractions \
                             and practice.fractions.get("bainite", 0) > 0.05:
                         ctx.warn("MARTEMPER_BAINITE_FORMED", "limitation", group="model",
@@ -719,8 +732,9 @@ class ScientificEngine:
             return "theory"
         if k.protocol is not None and k.protocol.evidence_status == "source_unverified":
             return "unverified"
-        if k.resolved is not None and self._model_outside(k.resolved, k.treatment.id,
-                                                          k.material.family == MaterialFamily.STEEL):
+        if (k.resolved is not None and self._model_outside(k.resolved, k.treatment.id,
+                                                           k.material.family == MaterialFamily.STEEL)) \
+                or any(w.code in MODEL_INVALID_NOTES for w in ctx.warnings):
             return "outside_range"
         if k.protocol is not None and not k.protocol.model_applicable:
             return "carburized_case" if k.ic is not None and k.ic.carburized else "not_modeled"

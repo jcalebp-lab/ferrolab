@@ -341,7 +341,7 @@
       "title": "ASTM A576 — Standard Specification for Steel Bars, Carbon, Hot-Wrought, Special Quality",
       "verification_status": "verified",
       "url": "https://store.astm.org/a0576-17.html",
-      "notes": "Nota de la tabla de composición: cuando se requiere Si, los rangos habituales son 0.10 máx., 0.10–0.20, 0.15–0.35 o 0.20–0.40 %."
+      "notes": "Nota C de la tabla de composición, leída en la página pública de la norma (A576-17): «When silicon is required, the following ranges and limits are commonly specified: 0.10 %, max, 0.10 to 0.20 %, 0.15 to 0.35 %, or 0.20 to 0.40 %.»"
     },
     {
       "id": "src_voestalpine_1045",
@@ -525,8 +525,8 @@
       "id": "ev_solidus_aisi_1045",
       "source_id": "src_callister",
       "locator": "Diagrama Fe–Fe3C",
-      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.50 % C (interpolación lineal entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo): 1440 °C.",
-      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.50 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down): 1440 °C.",
+      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.50 % C (interpolación lineal simplificada entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo; ignora la peritéctica y los aleantes, por lo que puede quedar algo por encima del real): 1440 °C.",
+      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.50 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down; it ignores the peritectic and alloying elements, so it may lie somewhat above the real one): 1440 °C.",
       "evidence_kind": "literature",
       "evidence_level": "qualitative",
       "method": "physical_constant_guard",
@@ -539,8 +539,8 @@
       "id": "ev_solidus_aisi_8620",
       "source_id": "src_callister",
       "locator": "Diagrama Fe–Fe3C",
-      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.23 % C (interpolación lineal entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo): 1490 °C.",
-      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.23 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down): 1490 °C.",
+      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.23 % C (interpolación lineal simplificada entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo; ignora la peritéctica y los aleantes, por lo que puede quedar algo por encima del real): 1490 °C.",
+      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.23 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down; it ignores the peritectic and alloying elements, so it may lie somewhat above the real one): 1490 °C.",
       "evidence_kind": "literature",
       "evidence_level": "qualitative",
       "method": "physical_constant_guard",
@@ -553,8 +553,8 @@
       "id": "ev_solidus_astm_a48_class_35",
       "source_id": "src_callister",
       "locator": "Diagrama Fe–Fe3C",
-      "claim_es": "Inicio de fusión de la fundición gris: temperatura eutéctica Fe–C (1147 °C).",
-      "claim_en": "Gray iron starts melting at the Fe–C eutectic temperature (1147 °C).",
+      "claim_es": "Inicio de fusión aproximado de la fundición gris: temperatura eutéctica Fe–Fe3C (1147 °C).",
+      "claim_en": "Gray iron starts melting at approximately the Fe–Fe3C eutectic temperature (1147 °C).",
       "evidence_kind": "literature",
       "evidence_level": "qualitative",
       "method": "physical_constant_guard",
@@ -8448,8 +8448,8 @@
       "category": "research",
       "title_es": "Temple intercrítico y revenido del AISI 1045 (Garzón Torres et al., 2016)",
       "title_en": "Intercritical quenching and tempering of AISI 1045 (Garzón Torres et al., 2016)",
-      "body_es": "Templar el AISI 1045 desde 760 °C (entre Ac1 y Ac3, 30 min) y revenir produjo martensita revenida junto a ferrita, con mayor dureza y resistencia a la tensión que el estado de entrega y menor fragilidad. En FERROLAB, una austenización entre Ac1 y Ac3 aparece como «intercrítica»: solo parte de la pieza se transforma en austenita.",
-      "body_en": "Quenching AISI 1045 from 760 °C (between Ac1 and Ac3, 30 min) and tempering produced tempered martensite alongside ferrite, with higher hardness and tensile strength than the as-supplied state and less brittleness. In FERROLAB, austenitizing between Ac1 and Ac3 appears as «intercritical»: only part of the piece transforms into austenite.",
+      "body_es": "Templar el AISI 1045 desde 760 °C (entre Ac1 y Ac3, 30 min) y revenir produjo martensita revenida junto a ferrita, con mayor dureza y resistencia a la tensión que el estado de entrega y menor fragilidad. En FERROLAB, una austenización entre Ac1 y Ac3 aparece como «intercrítica»: ferrita y austenita conviven y solo la austenita se transforma al templar.",
+      "body_en": "Quenching AISI 1045 from 760 °C (between Ac1 and Ac3, 30 min) and tempering produced tempered martensite alongside ferrite, with higher hardness and tensile strength than the as-supplied state and less brittleness. In FERROLAB, austenitizing between Ac1 and Ac3 appears as «intercritical»: ferrite and austenite coexist and only the austenite transforms on quenching.",
       "related_slugs": [
         "ferrita",
         "martensita"
@@ -8720,6 +8720,60 @@
       "review_status": "draft"
     },
     {
+      "slug": "mf",
+      "category": "glossary",
+      "title_es": "Mf (fin de martensita)",
+      "title_en": "Mf (martensite finish)",
+      "body_es": "Temperatura a la que la transformación martensítica se considera terminada al enfriar. Entre Ms y Mf la cantidad de martensita depende de cuánto baja la temperatura, no del tiempo. En la ecuación de Koistinen y Marburger, que usa FERROLAB, la fracción se acerca al 100 % de forma gradual, así que Mf es un valor convencional.",
+      "body_en": "Temperature at which the martensitic transformation is considered finished on cooling. Between Ms and Mf the amount of martensite depends on how far the temperature drops, not on time. In the Koistinen–Marburger equation used by FERROLAB the fraction approaches 100% gradually, so Mf is a conventional value.",
+      "related_slugs": [
+        "ms",
+        "austenita-retenida",
+        "martensita"
+      ],
+      "suggested_source_ids": [
+        "src_km_1959",
+        "src_krauss"
+      ],
+      "review_status": "draft"
+    },
+    {
+      "slug": "austenita-retenida",
+      "category": "glossary",
+      "title_es": "Austenita retenida",
+      "title_en": "Retained austenite",
+      "body_es": "Austenita que no se transforma en martensita porque el temple termina antes de llegar a Mf (por ejemplo, a temperatura ambiente cuando Mf queda por debajo). Es más abundante cuanto más carbono tiene la austenita, porque el carbono baja Ms y Mf. FERROLAB estima su fracción con la ecuación de Koistinen y Marburger.",
+      "body_en": "Austenite that does not transform into martensite because the quench ends before reaching Mf (for example, at room temperature when Mf lies below it). It is more abundant the more carbon the austenite holds, because carbon lowers Ms and Mf. FERROLAB estimates its fraction with the Koistinen–Marburger equation.",
+      "related_slugs": [
+        "mf",
+        "ms",
+        "austenita"
+      ],
+      "suggested_source_ids": [
+        "src_km_1959",
+        "src_krauss"
+      ],
+      "review_status": "draft"
+    },
+    {
+      "slug": "ac1-ac3",
+      "category": "glossary",
+      "title_es": "A1 y A3 (temperaturas críticas)",
+      "title_en": "A1 and A3 (critical temperatures)",
+      "body_es": "A1 es la temperatura a la que empieza a formarse austenita al calentar un acero; A3, en los aceros hipoeutectoides como el 1045 y el 8620, aquella a la que toda la ferrita ya se transformó en austenita. Entre ambas conviven ferrita y austenita: la austenización es parcial («intercrítica»). Con «e» (Ae1, Ae3) se indican los valores de equilibrio, que son los que calcula FERROLAB; con «c» (Ac1, Ac3), los que se miden al calentar, algo más altos porque dependen de la velocidad de calentamiento.",
+      "body_en": "A1 is the temperature at which austenite starts to form when a steel is heated; A3, in hypoeutectoid steels such as 1045 and 8620, the one at which all ferrite has transformed into austenite. Between them ferrite and austenite coexist: austenitizing is partial («intercritical»). With «e» (Ae1, Ae3) the equilibrium values are meant, which are the ones FERROLAB computes; with «c» (Ac1, Ac3), those measured on heating, somewhat higher because they depend on the heating rate.",
+      "related_slugs": [
+        "austenita",
+        "ferrita",
+        "art-1045-intercritico"
+      ],
+      "suggested_source_ids": [
+        "src_krauss",
+        "src_callister"
+      ],
+      "review_status": "draft"
+    },
+    {
       "slug": "ttt",
       "category": "concept",
       "title_es": "Diagrama TTT",
@@ -8771,7 +8825,7 @@
     },
     {
       "slug": "templabilidad",
-      "category": "concept",
+      "category": "glossary",
       "title_es": "Templabilidad",
       "title_en": "Hardenability",
       "body_es": "Capacidad de un acero para formar martensita hasta cierta profundidad al templarlo. Se mide, por ejemplo, con el ensayo Jominy (ASTM A255). No es lo mismo que dureza.",
@@ -9031,6 +9085,146 @@
       "feedback_es": "Sin evidencia para la condición exacta, la respuesta honesta es «no estimable».",
       "feedback_en": "Without evidence for the exact condition, the honest answer is \"not estimable\".",
       "related_slug": "faq-sin-dureza",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_retenida",
+      "prompt_es": "Un temple termina a temperatura ambiente, por encima de Mf. ¿Qué queda además de martensita?",
+      "prompt_en": "A quench ends at room temperature, above Mf. What remains besides martensite?",
+      "options_es": [
+        "Austenita retenida",
+        "Perlita",
+        "Grafito"
+      ],
+      "options_en": [
+        "Retained austenite",
+        "Pearlite",
+        "Graphite"
+      ],
+      "correct_index": 0,
+      "feedback_es": "Si no se alcanza Mf, parte de la austenita no se transforma: es la austenita retenida.",
+      "feedback_en": "If Mf is not reached, part of the austenite does not transform: that is retained austenite.",
+      "related_slug": "austenita-retenida",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_templabilidad",
+      "prompt_es": "La templabilidad de un acero indica…",
+      "prompt_en": "A steel's hardenability indicates…",
+      "options_es": [
+        "Su dureza máxima posible",
+        "Hasta qué profundidad forma martensita al templarlo",
+        "Su temperatura de fusión"
+      ],
+      "options_en": [
+        "Its maximum possible hardness",
+        "How deep it forms martensite when quenched",
+        "Its melting temperature"
+      ],
+      "correct_index": 1,
+      "feedback_es": "Templabilidad no es dureza: describe la profundidad endurecida (se mide, por ejemplo, con el ensayo Jominy).",
+      "feedback_en": "Hardenability is not hardness: it describes the hardened depth (measured, for example, with the Jominy test).",
+      "related_slug": "templabilidad",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_intercritico",
+      "prompt_es": "Austenizar un acero 1045 entre A1 y A3 produce…",
+      "prompt_en": "Austenitizing a 1045 steel between A1 and A3 gives…",
+      "options_es": [
+        "Austenita completa",
+        "Una mezcla de ferrita y austenita (austenización intercrítica)",
+        "Fusión parcial"
+      ],
+      "options_en": [
+        "Complete austenite",
+        "A mixture of ferrite and austenite (intercritical austenitizing)",
+        "Partial melting"
+      ],
+      "correct_index": 1,
+      "feedback_es": "Entre A1 y A3 conviven ferrita y austenita; al templar queda ferrita junto a la martensita.",
+      "feedback_en": "Between A1 and A3 ferrite and austenite coexist; after quenching ferrite remains alongside martensite.",
+      "related_slug": "ac1-ac3",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_medio",
+      "prompt_es": "Con la misma pieza y sin agitación, ¿qué medio enfría más rápido?",
+      "prompt_en": "With the same part and no agitation, which medium cools faster?",
+      "options_es": [
+        "Aceite",
+        "Agua",
+        "Aire"
+      ],
+      "options_en": [
+        "Oil",
+        "Water",
+        "Air"
+      ],
+      "correct_index": 1,
+      "feedback_es": "En la tabla de severidad de Grossmann el agua tiene una severidad mayor que el aceite, y el aire es mucho más lento.",
+      "feedback_en": "In Grossmann's severity table water has a higher severity than oil, and air is much slower.",
+      "related_slug": "faq-velocidad-enfriamiento",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_revenido_t",
+      "prompt_es": "Al revenir martensita a una temperatura más alta (mismo tiempo), la dureza…",
+      "prompt_en": "When martensite is tempered at a higher temperature (same time), hardness…",
+      "options_es": [
+        "Sube",
+        "Baja",
+        "No cambia"
+      ],
+      "options_en": [
+        "Rises",
+        "Falls",
+        "Does not change"
+      ],
+      "correct_index": 1,
+      "feedback_es": "El revenido ablanda la martensita y lo hace más cuanto mayor es la temperatura; a cambio gana tenacidad.",
+      "feedback_en": "Tempering softens martensite, more so at higher temperature; in exchange it gains toughness.",
+      "related_slug": "martensita",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_martemper",
+      "prompt_es": "¿En qué se diferencia el martempering del austempering?",
+      "prompt_en": "How does martempering differ from austempering?",
+      "options_es": [
+        "En el martempering se forma bainita en el baño",
+        "En el martempering solo se iguala la temperatura en el baño y la martensita se forma después",
+        "No hay diferencia"
+      ],
+      "options_en": [
+        "In martempering bainite forms in the bath",
+        "In martempering the bath only equalizes temperature and martensite forms afterwards",
+        "There is no difference"
+      ],
+      "correct_index": 1,
+      "feedback_es": "El martempering busca reducir tensiones y distorsión; el austempering mantiene el baño hasta formar bainita.",
+      "feedback_en": "Martempering aims to reduce stresses and distortion; austempering holds the bath until bainite forms.",
+      "related_slug": "faq-martemper-austemper",
+      "review_status": "draft"
+    },
+    {
+      "id": "pq_zoom",
+      "prompt_es": "Ampliar una micrografía en pantalla…",
+      "prompt_en": "Enlarging a micrograph on screen…",
+      "options_es": [
+        "Revela detalles nuevos, como un aumento óptico",
+        "No revela detalle nuevo",
+        "Cambia la microestructura"
+      ],
+      "options_en": [
+        "Reveals new detail, like optical magnification",
+        "Reveals no new detail",
+        "Changes the microstructure"
+      ],
+      "correct_index": 1,
+      "feedback_es": "El zoom digital solo agranda los píxeles; un aumento real exige una micrografía tomada a ese aumento.",
+      "feedback_en": "Digital zoom only enlarges pixels; real magnification needs a micrograph taken at that magnification.",
+      "related_slug": "zoom-digital",
       "review_status": "draft"
     }
   ]

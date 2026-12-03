@@ -122,7 +122,7 @@ Nivel A: hay modelo publicado para el acero y el protocolo está documentado (ci
 
 - Id: `prot_1045_austemper_model` · versión 1.0.0 · estado de evidencia: `source_verified` · revisión: `draft`
 - Objetivo: Obtener bainita sin martensita, con menos distorsión.
-- Horno: 820–850 °C · sostenimiento: 5–7.5 min · baño: 339–576 °C (modelo) · tiempo de baño: calculado
+- Horno: 820–850 °C · sostenimiento: 5–7.5 min · baño: 338–576 °C (modelo) · tiempo de baño: calculado
 - Medio: Baño de sales (isotérmico), luego aire
 - Etapas: austenitize → soak → transfer → bath → air_cool
 - Pendiente: Temperatura y tiempo de baño publicados específicamente para el 1045 (verificables).
@@ -142,7 +142,7 @@ Nivel A: hay modelo publicado para el acero y el protocolo está documentado (ci
 
 - Id: `prot_1045_martemper_model` · versión 1.0.0 · estado de evidencia: `source_verified` · revisión: `draft`
 - Objetivo: Formar martensita con menos tensiones y distorsión.
-- Horno: 820–850 °C · sostenimiento: 5–7.5 min · baño: 339–576 °C (modelo) · tiempo de baño: hasta igualar (modelo)
+- Horno: 820–850 °C · sostenimiento: 5–7.5 min · baño: 338–576 °C (modelo) · tiempo de baño: hasta igualar (modelo)
 - Medio: Baño de sales hasta igualar, luego aire
 - Etapas: austenitize → soak → transfer → equalize → air_cool
 - Pendiente: Temperatura de baño publicada específicamente para el 1045.

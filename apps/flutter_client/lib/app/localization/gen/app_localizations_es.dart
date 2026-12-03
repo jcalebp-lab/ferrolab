@@ -37,7 +37,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onbStep1Body =>
-      'Tres materiales reales y seis tratamientos. No todas las combinaciones están respaldadas: FERROLAB te dice por qué.';
+      'Tres materiales reales y siete tratamientos. No todas las combinaciones están respaldadas: FERROLAB te dice por qué.';
 
   @override
   String get onbStep2Title => '2. Configura y ejecuta';
@@ -446,7 +446,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resultsSupportsLimit => 'Respalda un límite';
 
   @override
-  String get sourceUnverified => 'Referencia no verificada por el proyecto';
+  String get sourceUnverified =>
+      'Obra citada; el proyecto no la ha cotejado en línea';
 
   @override
   String get sourceVerified => 'Referencia verificada';
@@ -592,7 +593,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get practiceCorrect => '¡Correcto!';
 
   @override
-  String get practiceIncorrect => 'No exactamente';
+  String get practiceIncorrect => 'No exactamente.';
 
   @override
   String practiceScore(Object correct, Object total) {
@@ -654,12 +655,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsReduceMotion => 'Reducir movimiento';
 
   @override
-  String get settingsSound => 'Sonido';
-
-  @override
-  String get settingsSoundNote => 'Sin sonidos en esta versión.';
-
-  @override
   String get settingsAchievements => 'Logros';
 
   @override
@@ -683,16 +678,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAbout => 'Acerca de';
 
   @override
-  String get settingsAdmin => 'Panel de administración';
-
-  @override
-  String get settingsNotifications => 'Notificaciones';
-
-  @override
-  String get settingsNotificationsNote =>
-      'Desactivadas. FERROLAB no envía recordatorios.';
-
-  @override
   String get sourcesTitle => 'Bibliografía y fuentes';
 
   @override
@@ -706,7 +691,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get achAllMaterials => 'Exploraste los tres materiales';
 
   @override
-  String get achAllTreatments => 'Probaste los seis tratamientos';
+  String get achAllTreatments => 'Probaste los siete tratamientos';
 
   @override
   String get achPractice => 'Cinco respuestas correctas en práctica';
@@ -1740,7 +1725,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modelCriticalNote =>
-      'Temperaturas de equilibrio que usa el modelo (Grange 1961). Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.';
+      'Ae1 y Ae3 son temperaturas de equilibrio (Grange 1961); Bs sale del modelo de Li y Ms de Andrews. Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.';
 
   @override
   String get resultsComputedLead =>
@@ -1762,4 +1747,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get factSources => 'Fuentes';
+
+  @override
+  String get paramsFixErrors =>
+      'Corrige los valores marcados en rojo para continuar: un valor inválido no se cambia por otro sin avisarte.';
+
+  @override
+  String get compatOutOfRange => 'Fuera del rango del protocolo';
+
+  @override
+  String get resultsShareLink => 'Copiar enlace';
+
+  @override
+  String get resultsLinkCopied =>
+      'Enlace copiado: al abrirlo se repite esta simulación.';
+
+  @override
+  String get shareInvalid => 'El enlace no es válido o está incompleto.';
+
+  @override
+  String get shareLoading => 'Cargando la simulación compartida…';
+
+  @override
+  String get compareStatus => 'Estado';
+
+  @override
+  String get compareCompat => 'Compatibilidad';
+
+  @override
+  String get comparePoints => 'puntos %';
+
+  @override
+  String get compareNoDiff =>
+      'Ninguna cifra calculada cambia entre A y B (o una de las dos no tiene cifras: mira las filas con —).';
+
+  @override
+  String get pTemperTemp => 'Temperatura de revenido';
+
+  @override
+  String get pTemperHold => 'Tiempo de revenido';
+
+  @override
+  String get lpLimitationsOne => '1 aviso agrupado por causa';
 }

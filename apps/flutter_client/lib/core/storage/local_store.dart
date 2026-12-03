@@ -10,6 +10,7 @@ class LocalStore {
   static const _settingsKey = 'fl.settings.v1';
   static const _historyKey = 'fl.history.v1';
   static const _achKey = 'fl.achievements.v1';
+  static const _lastKey = 'fl.last_run.v1';
   static const maxHistory = 30;
 
   Map<String, dynamic> readSettings() => _readMap(_settingsKey);
@@ -32,6 +33,14 @@ class LocalStore {
   Future<void> writeAchievements(Map<String, dynamic> v) => _p.setString(_achKey, jsonEncode(v));
 
   Future<void> clearHistory() => _p.remove(_historyKey);
+
+  /// Último resultado ejecutado (no solo guardado): sobrevive a recargar la página.
+  Map<String, dynamic>? readLastRun() {
+    final m = _readMap(_lastKey);
+    return m.isEmpty ? null : m;
+  }
+
+  Future<void> writeLastRun(Map<String, dynamic> v) => _p.setString(_lastKey, jsonEncode(v));
 
   Map<String, dynamic> _readMap(String k) {
     final raw = _p.getString(k);

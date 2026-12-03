@@ -26,8 +26,9 @@ def _src(id, kind, title, *, verified: bool, **kw):
 SOURCES = [
     _src("src_astm_a576", "standard", "ASTM A576 — Standard Specification for Steel Bars, Carbon, Hot-Wrought, Special Quality",
          verified=True, url="https://store.astm.org/a0576-17.html",
-         notes="Nota de la tabla de composición: cuando se requiere Si, los rangos habituales son 0.10 máx., 0.10–0.20, "
-               "0.15–0.35 o 0.20–0.40 %."),
+         notes="Nota C de la tabla de composición, leída en la página pública de la norma (A576-17): «When silicon is "
+               "required, the following ranges and limits are commonly specified: 0.10 %, max, 0.10 to 0.20 %, 0.15 to "
+               "0.35 %, or 0.20 to 0.40 %.»"),
     _src("src_voestalpine_1045", "web", "AISI 1045 — Technical data: heat treatment", verified=True,
          authors="voestalpine High Performance Metals (Australia)",
          url="https://www.voestalpine.com/highperformancemetals/australia/en-au/products/aisi-1045/",

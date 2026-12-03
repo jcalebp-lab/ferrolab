@@ -278,3 +278,14 @@ def test_learn_endpoints(client):
     ex = client.get("/api/v1/learn/ttt-exercises", params={"material_id": "aisi_8620", "seed": 3}).json()
     assert ex["diagram"]["kind"] == "TTT" and len(ex["exercises"]) >= 4
     assert client.get("/api/v1/learn/ttt-exercises", params={"material_id": "astm_a48_class_35"}).status_code == 404
+
+
+def test_admin_auth_failures_are_rate_limited(settings_factory):
+    """Informe JOSU: el acceso al panel bloquea tras demasiados intentos fallidos (además del límite de Supabase)."""
+    from app.main import create_app
+    from fastapi.testclient import TestClient
+
+    c = TestClient(create_app(settings_factory(admin_auth_failures_per_15min=3)))
+    codes = [c.get("/api/v1/admin/me").status_code for _ in range(5)]  # sin credenciales: 401
+    assert codes == [401, 401, 401, 429, 429]
+    assert "retry-after" in {k.lower() for k in c.get("/api/v1/admin/me").headers}

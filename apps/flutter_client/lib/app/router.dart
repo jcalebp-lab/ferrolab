@@ -31,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/lab/review', builder: (c, s) => const ReviewStepScreen()),
       GoRoute(path: '/lab/furnace', builder: (c, s) => const FurnaceScreen()),
       GoRoute(path: '/lab/results', builder: (c, s) => const ResultsScreen()),
+      GoRoute(path: '/sim/:code', builder: (c, s) => SharedSimulationScreen(code: s.pathParameters['code']!)),
       GoRoute(path: '/lab/microscope', builder: (c, s) => const MicroscopeScreen()),
       GoRoute(path: '/micrographs', builder: (c, s) => const MicrographLibraryScreen()),
       GoRoute(path: '/learn', builder: (c, s) => const LearnScreen()),

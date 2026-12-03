@@ -223,6 +223,7 @@ class SimulationController extends Notifier<SimState> {
     try {
       final r = await ref.read(repositoryProvider).simulate(input, ref.read(localeProvider));
       state = state.copyWith(phase: SimPhase.showingResults, result: r);
+      ref.read(lastRunProvider.notifier).set(r);
       ref.read(achievementsProvider.notifier).onSimulation(r);
       return r;
     } on NetworkException catch (e) {
@@ -235,6 +236,32 @@ class SimulationController extends Notifier<SimState> {
 }
 
 final simulationProvider = NotifierProvider<SimulationController, SimState>(SimulationController.new);
+
+// ------------------------------------------------------------------ última simulación ejecutada
+/// La última simulación EJECUTADA (no la última guardada): «Última simulación» en Inicio y Resultados tras recargar.
+class LastRunNotifier extends Notifier<SimulationResultDto?> {
+  @override
+  SimulationResultDto? build() {
+    final raw = ref.read(localStoreProvider).readLastRun();
+    if (raw == null) return null;
+    try {
+      return SimulationResultDto.fromJson(raw);
+    } on Object {
+      return null; // formato de una versión antigua
+    }
+  }
+
+  void set(SimulationResultDto r) {
+    state = r;
+    ref.read(localStoreProvider).writeLastRun(r.raw);
+  }
+}
+
+final lastRunProvider = NotifierProvider<LastRunNotifier, SimulationResultDto?>(LastRunNotifier.new);
+
+/// Nombre localizado de un tratamiento (el catálogo se pide al vigilarlo; mientras llega, se muestra el id).
+String treatmentName(WidgetRef ref, String id) =>
+    ref.watch(treatmentsProvider).value?.where((x) => x.id == id).firstOrNull?.name ?? id;
 
 // ------------------------------------------------------------------ historial local
 class HistoryEntry {
@@ -300,7 +327,7 @@ class AchievementsNotifier extends Notifier<Map<String, dynamic>> {
     state = {...state, 'materials': mats, 'treatments': trts};
     _unlock(Achievement.firstRun);
     if (mats.length >= 3) _unlock(Achievement.allMaterials);
-    if (trts.length >= 6) _unlock(Achievement.allTreatments);
+    if (trts.length >= 7) _unlock(Achievement.allTreatments); // siete tratamientos (con bonificado)
     if (r.status == SimulationStatus.insufficientEvidence) _unlock(Achievement.honest);
     ref.read(localStoreProvider).writeAchievements(state);
   }
@@ -315,6 +342,22 @@ class AchievementsNotifier extends Notifier<Map<String, dynamic>> {
 
 final achievementsProvider =
     NotifierProvider<AchievementsNotifier, Map<String, dynamic>>(AchievementsNotifier.new);
+
+// ------------------------------------------------------------------ campos con error
+/// Campos de parámetros cuyo texto no es un valor válido. Mientras haya alguno, no se puede pasar a revisar: así un
+/// valor inválido nunca se descarta en silencio (informe JOSU, funcionamiento).
+class InvalidFieldsNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+  void mark(String key, bool invalid) {
+    if (invalid == state.contains(key)) return;
+    state = invalid ? {...state, key} : ({...state}..remove(key));
+  }
+
+  void clear() => state = const {};
+}
+
+final invalidFieldsProvider = NotifierProvider<InvalidFieldsNotifier, Set<String>>(InvalidFieldsNotifier.new);
 
 // ------------------------------------------------------------------ comparación
 class CompareNotifier extends Notifier<(SimulationResultDto, SimulationResultDto)?> {

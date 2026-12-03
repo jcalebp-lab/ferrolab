@@ -86,10 +86,17 @@ class EvidenceBadge extends StatelessWidget {
 }
 
 class CompatBadge extends StatelessWidget {
-  const CompatBadge(this.status, {super.key});
+  const CompatBadge(this.status, {super.key, this.outOfRange = false});
   final CompatibilityStatus? status;
+
+  /// La pareja es compatible, pero los valores elegidos salen del rango del protocolo: no se muestra en verde.
+  final bool outOfRange;
   @override
   Widget build(BuildContext context) {
+    if (outOfRange && status != null && status != CompatibilityStatus.unsupported) {
+      return Pill(key: const Key('compatOutOfRange'), icon: Icons.warning_amber_rounded,
+          label: context.t.compatOutOfRange, background: context.fl.warningBg);
+    }
     final (icon, bg) = switch (status) {
       CompatibilityStatus.supported => (Icons.check_circle_outline, context.fl.evidenceValidatedBg),
       CompatibilityStatus.conditional => (Icons.rule, context.fl.evidenceLimitedBg),
@@ -254,7 +261,7 @@ class ArticleTile extends StatelessWidget {
           for (final s in a.sources.where((s) => s.kind == 'article'))
             Padding(
               padding: const EdgeInsets.only(top: FlSpace.xs),
-              child: SelectableText(ArticleRef.cite(s), style: context.text.bodySmall),
+              child: SelectionArea(child: Text(ArticleRef.cite(s), style: context.text.bodySmall)),
             ),
         ]),
       ),
@@ -282,7 +289,7 @@ class SourceTile extends StatelessWidget {
             Text(s.title, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
             if (meta.isNotEmpty) Text(meta, style: context.text.bodySmall),
             if (s.locator != null) Text(s.locator!, style: context.text.bodySmall),
-            if (s.url != null) SelectableText(s.url!, style: context.text.bodySmall),
+            if (s.url != null) SelectionArea(child: Text(s.url!, style: context.text.bodySmall)),
             Text(s.kind == 'standard' ? t.sourceStandard : s.verified ? t.sourceVerified
                 : (s.verificationStatus == 'model_reference' ? t.sourceModel : t.sourceUnverified),
                 style: context.text.bodySmall),

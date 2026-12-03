@@ -180,9 +180,14 @@ def test_martemper_excessive_hold(seed_snapshot):
 
 def test_temperature_outside_applicable_range(seed_snapshot):
     eng = ScientificEngine(seed_snapshot)
+    # D-47: temperatura fuera del protocolo pero con el modelo aplicable → cifras con aviso (antes nivel B).
     r = eng.simulate(_req("aisi_8620", "normalize", target_temperature_c=1000, hold_time_min=15))
-    assert r.headline["code"] == "HEADLINE_OUT_OF_RANGE" and r.result_level == "B"
-    assert r.results.hardness is None and r.thermal_history and r.diagrams
+    assert r.headline["code"] == "HEADLINE_OUT_OF_RANGE_SOFT" and r.result_level == "A"
+    assert r.results.hardness is not None and r.thermal_history and r.diagrams
+    # Revenido por encima de A1: el modelo no aplica → nivel B y encabezado fuerte.
+    hot = eng.simulate(_req("aisi_1045", "temper", target_temperature_c=750, hold_time_min=60))
+    assert hot.headline["code"] == "HEADLINE_OUT_OF_RANGE" and hot.result_level == "B"
+    assert any(w.code == "MODEL_TEMPER_ABOVE_AE1" for w in hot.warnings)
 
 
 def test_parameter_change_invalidates_model(seed_snapshot):
@@ -211,7 +216,7 @@ def test_illustration_explains_why_nothing_is_drawn(seed_snapshot):
     ok = eng.simulate(_req("aisi_1045", "quench", target_temperature_c=845, hold_time_min=7.5))
     assert ok.microstructure_illustration["fractions"] and ok.microstructure_illustration.get("reason") is None
     cases = {
-        "outside_range": _req("aisi_1045", "quench", target_temperature_c=950, hold_time_min=7.5),
+        "outside_range": _req("aisi_1045", "quench", target_temperature_c=700, hold_time_min=7.5),
         "carburized_case": _req("aisi_8620", "quench", target_temperature_c=835, hold_time_min=10,
                                 protocol_id="prot_8620_quench_single_refine"),
         "not_modeled": _req("aisi_1045", "anneal", target_temperature_c=695, hold_time_min=60,

@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 60
     simulation_rate_limit_per_minute: int = 30
     tutor_rate_limit_per_minute: int = 6
+    admin_auth_failures_per_15min: int = 10  # intentos fallidos de acceso al panel por cliente
     max_body_bytes: int = 32_768
 
     # Tutor IA: apagado por defecto (doc 11 §7).

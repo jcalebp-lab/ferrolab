@@ -237,7 +237,7 @@ class _TreatmentCard extends StatelessWidget {
               const Gap(FlSpace.s),
               CompatBadge(pair?.compatibility),
               const Gap(FlSpace.s),
-              Text(tr.purpose, style: context.text.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
+              Text(tr.purpose, style: context.text.bodyMedium),
               TextButton(
                 onPressed: () => showDialog<void>(
                   context: context,
@@ -284,15 +284,29 @@ class ParamsStepScreen extends ConsumerWidget {
     final mats = ref.watch(materialsProvider).value ?? const [];
     final trts = ref.watch(treatmentsProvider).value ?? const [];
     final n = ref.read(simulationProvider.notifier);
+    final invalid = ref.watch(invalidFieldsProvider).isNotEmpty;
+    // En revenido y bonificado el parámetro editable es el del revenido, no el de austenización.
+    final tempers = sim.treatmentId == 'temper' || sim.treatmentId == 'quench_temper';
     return _WizardScaffold(
       title: t.homeLabTitle,
-      bottom: FilledButton(
-        onPressed: () {
-          n.validate();
-          context.push('/lab/review');
-        },
-        child: Text(t.paramsReview),
-      ),
+      bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (invalid)
+          Padding(
+            padding: const EdgeInsets.only(bottom: FlSpace.s),
+            child: Text(t.paramsFixErrors, key: const Key('paramsFixErrors'),
+                style: context.text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+          ),
+        FilledButton(
+          key: const Key('reviewButton'),
+          onPressed: invalid
+              ? null
+              : () {
+                  n.validate();
+                  context.push('/lab/review');
+                },
+          child: Text(t.paramsReview),
+        ),
+      ]),
       children: [
         StepHeader(step: 3, total: 4, title: t.paramsTitle),
         AsyncBody(
@@ -347,7 +361,12 @@ class ParamsStepScreen extends ConsumerWidget {
                   if (proto.objective != null) Text(proto.objective!, style: context.text.bodyMedium),
                   const Gap(FlSpace.s),
                   Wrap(spacing: FlSpace.s, runSpacing: FlSpace.s, children: [
-                    CompatBadge(pair.compatibility),
+                    CompatBadge(pair.compatibility, outOfRange: [
+                      (proto.param('furnace_temperature'), sim.temperatureC),
+                      (proto.param('hold_time'), sim.holdMin),
+                      (proto.param('bath_temperature'), sim.bathTemperatureC),
+                      (proto.param('bath_time'), sim.bathTimeMin),
+                    ].any((e) => e.$1 != null && e.$2 != null && !e.$1!.inRange(e.$2!))),
                     LevelBadge(pair.resultLevel),
                   ]),
                   if (pair.headline != null) ...[const Gap(FlSpace.s), HeadlineNotice(pair.headline!)],
@@ -385,12 +404,12 @@ class ParamsStepScreen extends ConsumerWidget {
                   Text(t.paramsYouControl, style: context.text.bodySmall),
                   const Gap(FlSpace.m),
                   if (pf != null)
-                    ParamField(fieldKey: 'tempField', label: t.pFurnace, icon: Icons.thermostat, param: pf,
+                    ParamField(fieldKey: 'tempField', label: tempers ? t.pTemperTemp : t.pFurnace, icon: Icons.thermostat, param: pf,
                         value: sim.temperatureC, unit: '°C', uiMin: ui.furnaceMinC, uiMax: ui.furnaceMaxC,
                         onChanged: (v) => n.setTemperature(v ?? sim.temperatureC)),
                   if (ph != null) ...[
                     const Gap(FlSpace.l),
-                    ParamField(fieldKey: 'holdField', label: t.pHold, icon: Icons.timer_outlined, param: ph,
+                    ParamField(fieldKey: 'holdField', label: tempers ? t.pTemperHold : t.pHold, icon: Icons.timer_outlined, param: ph,
                         value: sim.holdMin, unit: t.paramsMinutes, uiMax: ui.holdMaxMin,
                         onChanged: (v) => n.setHold(v ?? 0)),
                   ],
@@ -443,6 +462,7 @@ class ReviewStepScreen extends ConsumerWidget {
     final m = mats.where((x) => x.id == sim.materialId).firstOrNull;
     final tr = trts.where((x) => x.id == sim.treatmentId).firstOrNull;
     final v = sim.validation;
+    final tempers = sim.treatmentId == 'temper' || sim.treatmentId == 'quench_temper';
     final canRun = v?.canRun ?? false;
     return _WizardScaffold(
       title: t.homeLabTitle,
@@ -468,9 +488,10 @@ class ReviewStepScreen extends ConsumerWidget {
         SectionCard(
           child: Column(children: [
             KeyValue(t.reviewMaterial, m?.displayName ?? sim.materialId!),
-            KeyValue(t.reviewTreatment, tr?.name ?? sim.treatmentId!, trailing: CompatBadge(pair?.compatibility)),
-            KeyValue(t.reviewTemperature, '${fmtNum(sim.temperatureC)} °C'),
-            KeyValue(t.reviewTime, '${fmtNum(sim.holdMin)} ${t.paramsMinutes}'),
+            KeyValue(t.reviewTreatment, tr?.name ?? sim.treatmentId!, trailing: CompatBadge(pair?.compatibility,
+                outOfRange: v?.warnings.any((w) => w.code == 'OUTSIDE_PROTOCOL_RANGE') ?? false)),
+            KeyValue(tempers ? t.pTemperTemp : t.reviewTemperature, '${fmtNum(sim.temperatureC)} °C'),
+            KeyValue(tempers ? t.pTemperHold : t.reviewTime, '${fmtNum(sim.holdMin)} ${t.paramsMinutes}'),
             if (sim.bathTemperatureC != null) KeyValue(t.pBath, '${fmtNum(sim.bathTemperatureC!)} °C'),
             if (sim.bathTimeMin != null) KeyValue(t.pBathTime, '${fmtNum(sim.bathTimeMin!)} ${t.paramsMinutes}'),
             KeyValue(t.reviewInitial, m?.initialConditions.where((c) => c.id == v?.initialConditionId).firstOrNull?.name

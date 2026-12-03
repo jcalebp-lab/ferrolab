@@ -1,4 +1,5 @@
 import 'package:ferrolab/features/simulation/playback.dart';
+import 'package:ferrolab/features/simulation/protocol_panels.dart';
 import 'package:ferrolab/features/teacher/teacher_screen.dart';
 import 'package:ferrolab/shared/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,5 +81,19 @@ void main() {
         ('aisi_8620', 'normalize', 900.0, 20.0));
     expect(ActivityCode.decode('FL-hola'), isNull);
     expect(ActivityCode.decode(''), isNull);
+  });
+
+  test('código v2: martemplado, decimales, protocolo y baño (antes se perdían)', () {
+    final i = SimulationInput(materialId: 'aisi_1045', treatmentId: 'martemper', targetTemperatureC: 845,
+        holdTimeMin: 7.5, protocolId: 'prot_1045_martemper_x', bathTemperatureC: 330, bathTimeMin: 2.5);
+    final b = ActivityCode.decode(ActivityCode.encode(i))!;
+    expect((b.treatmentId, b.holdTimeMin, b.protocolId, b.bathTemperatureC, b.bathTimeMin),
+        ('martemper', 7.5, 'prot_1045_martemper_x', 330.0, 2.5));
+  });
+
+  test('paso de los botones se adapta a un intervalo estrecho', () {
+    expect(adaptiveStep(5, 5, 7.5), 1); // 5–7,5 min: ±1 min, no ±5
+    expect(adaptiveStep(5, 820, 850), 5);
+    expect(adaptiveStep(5, null, null), 5);
   });
 }

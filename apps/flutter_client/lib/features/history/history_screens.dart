@@ -46,7 +46,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             child: CheckboxListTile(
               value: _sel.contains(i),
               onChanged: (v) => setState(() => v! ? (_sel.length < 2 ? _sel.add(i) : null) : _sel.remove(i)),
-              title: Text('${e.result.materialName} · ${e.result.input.treatmentId}'),
+              title: Text('${e.result.materialName} · ${treatmentName(ref, e.result.input.treatmentId)}'),
               subtitle: Text('${fmtNum(e.result.input.targetTemperatureC)} °C · ${fmtNum(e.result.input.holdTimeMin)} min · '
                   '${t.status(e.result.status)} · ${e.savedAt.toLocal().toString().substring(0, 16)}'),
               secondary: IconButton(
@@ -94,26 +94,61 @@ class CompareScreen extends ConsumerWidget {
     final pair = ref.watch(compareProvider);
     if (pair == null) return Scaffold(appBar: AppBar(title: Text(t.compareTitle)));
     final (a, b) = pair;
+    QuantityResult qr(SimulationResultDto r, QuantityCode q) => r.quantities.firstWhere((e) => e.code == q);
+
+    String label(String key) => switch (key) {
+          'yield_strength' => t.mechYield,
+          'tensile_strength' => t.mechTensile,
+          'tensile_strength_min' => t.mechTensileMin,
+          _ => t.constituent(key),
+        };
+
+    String one(ResultFact f) => switch (f.unit) {
+          'fraction' => '${(f.value * 100).round()} %',
+          'ASTM_G' => 'G ${f.value.toStringAsFixed(1)}',
+          'HV' => f.uncertainty?['hrc'] != null
+              ? '≈ ${(f.uncertainty!['hrc'] as num).round()} HRC (${f.value.round()} HV)'
+              : '${f.value.round()} HV',
+          _ => '${f.value.round()} ${f.unit}',
+        };
+
     String cell(SimulationResultDto r, QuantityCode q) {
-      final x = r.quantities.firstWhere((e) => e.code == q);
+      final x = qr(r, q);
       if (!x.available) return '—';
-      final f = x.single ?? x.group!.values.first;
-      return '${fmtNum(f.value)} ${f.unit}';
+      if (x.single != null) return one(x.single!);
+      final g = x.group!.entries.where((e) => e.value.unit != 'fraction' || e.value.value >= .05).toList()
+        ..sort((p, q) => q.value.value.compareTo(p.value.value));
+      return g.map((e) => '${label(e.key)} ${one(e.value)}').join('\n');
     }
 
-    String? diff(QuantityCode q) {
-      final x = a.quantities.firstWhere((e) => e.code == q).single;
-      final y = b.quantities.firstWhere((e) => e.code == q).single;
-      if (x == null || y == null || x.unit != y.unit) return null; // escalas incompatibles: no se comparan
-      return '${(y.value - x.value) >= 0 ? '+' : ''}${fmtNum(y.value - x.value)} ${x.unit}';
+    // Diferencias B − A de cada cifra comparable (misma clave y unidad).
+    final diffs = <String>[];
+    for (final q in QuantityCode.values) {
+      final x = qr(a, q), y = qr(b, q);
+      if (!x.available || !y.available) continue;
+      final xs = x.single != null ? {'': x.single!} : x.group!;
+      final ys = y.single != null ? {'': y.single!} : y.group!;
+      for (final k in {...xs.keys, ...ys.keys}) {
+        final fx = xs[k], fy = ys[k];
+        if (fx != null && fy != null && fx.unit != fy.unit) continue; // escalas distintas: no se comparan
+        final unit = (fx ?? fy)!.unit;
+        final d = (fy?.value ?? 0) - (fx?.value ?? 0);
+        final name = k.isEmpty ? t.quantity(q) : '${t.quantity(q)} · ${label(k)}';
+        final txt = switch (unit) {
+          'fraction' => (d * 100).round() == 0 ? null : '${d > 0 ? '+' : ''}${(d * 100).round()} ${t.comparePoints}',
+          'ASTM_G' => d.abs() < .05 ? null : '${d > 0 ? '+' : ''}${d.toStringAsFixed(1)} G',
+          _ => d.round() == 0 ? null : '${d > 0 ? '+' : ''}${d.round()} $unit',
+        };
+        if (txt != null) diffs.add('$name: $txt');
+      }
     }
 
     final rows = <(String, String, String)>[
-      (t.reviewTreatment, a.input.treatmentId, b.input.treatmentId),
+      (t.reviewTreatment, treatmentName(ref, a.input.treatmentId), treatmentName(ref, b.input.treatmentId)),
       (t.reviewTemperature, '${fmtNum(a.input.targetTemperatureC)} °C', '${fmtNum(b.input.targetTemperatureC)} °C'),
       (t.reviewTime, '${fmtNum(a.input.holdTimeMin)} min', '${fmtNum(b.input.holdTimeMin)} min'),
-      ('Estado / Status', t.status(a.status), t.status(b.status)),
-      ('', t.compat(a.compatibility), t.compat(b.compatibility)),
+      (t.compareStatus, t.status(a.status), t.status(b.status)),
+      (t.compareCompat, t.compat(a.compatibility), t.compat(b.compatibility)),
       for (final q in QuantityCode.values) (t.quantity(q), cell(a, q), cell(b, q)),
     ];
     final aWarn = a.warnings.map((w) => w.code).toSet(), bWarn = b.warnings.map((w) => w.code).toSet();
@@ -137,8 +172,9 @@ class CompareScreen extends ConsumerWidget {
         ),
         const Gap(FlSpace.l),
         Text(t.compareDifferent, style: context.text.titleMedium),
-        for (final q in QuantityCode.values)
-          if (diff(q) case final d?) Text('${t.quantity(q)}: $d'),
+        const Gap(FlSpace.s),
+        if (diffs.isEmpty) Text(t.compareNoDiff, key: const Key('compareNoDiff')),
+        for (final d in diffs) Text('• $d'),
         for (final w in b.warnings.where((w) => !aWarn.contains(w.code))) ...[
           const Gap(FlSpace.s), Notice('B: ${w.message}', kind: 'limitation')],
         for (final w in a.warnings.where((w) => !bWarn.contains(w.code))) ...[

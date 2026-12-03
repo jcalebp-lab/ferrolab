@@ -65,10 +65,11 @@ HRC_COEFFS = (31.49, 7.96683e-2, -3.55432e-5, -6.72816e3)
 # (Metals Handbook 8.ª ed., vol. 2, ASM 1964, p. 18; reproducida en steeldata.info y Totten 2007):
 #   agua: sin agitar 1,0 · agitación fuerte 1,6–2,0 · violenta 4,0; aceite: sin agitar 0,25–0,30 … violenta 0,80–1,10.
 # Agua (D-46): un temple de taller se hace moviendo la pieza; se usa agitación fuerte (2,0) y la banda va de agua
-# quieta (1,0) a agitación violenta (4,0). Aceite: sin agitar (0,25), banda hasta 1,0 (sin cambios).
+# quieta (1,0) a agitación violenta (4,0); el nivel de agitación es un SUPUESTO declarado. Aceite: sin agitar (0,25),
+# banda hasta agitación violenta (1,1, extremo superior de la tabla).
 GROSSMANN_H = {"water": 2.0, "oil": 0.25}
 # Rango publicado (mínimo, máximo) para la banda de incertidumbre.
-GROSSMANN_H_RANGE = {"oil": (0.25, 1.0), "water": (1.0, 4.0)}
+GROSSMANN_H_RANGE = {"oil": (0.25, 1.1), "water": (1.0, 4.0)}
 
 # ---------------------------------------------------------------- supuestos (no son datos)
 ASSUMPTIONS = {
@@ -84,7 +85,7 @@ ASSUMPTIONS = {
     "furnace_cool_c_per_h": 28.0,      # recocido: 790->650 °C a 28 °C/h (Compraco 1045, «Complete annealing»)
     "furnace_cool_until_c": 650.0,
     "ambient_c": 20.0,
-    "ae_equals_ac": True,              # se usan Ac1/Ac3 de Andrews como Ae1/Ae3 del modelo de Li
+    "ae_equals_ac": True,              # histórico: ya no se usa; Ae1/Ae3 salen de Grange (1961), ver li_temps
 }
 
 SOURCES = {

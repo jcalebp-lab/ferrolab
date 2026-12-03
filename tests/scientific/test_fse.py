@@ -123,7 +123,7 @@ def test_sci03_all_seed_pairs_only_modeled_estimates(seed_snapshot, m, t):
         # Solo la referencia de la norma (colada, sin tratar), nunca un cálculo del tratamiento.
         assert res.grain_size is None and set(res.mechanical_properties) == {"tensile_strength_min"}
         assert res.mechanical_properties["tensile_strength_min"].evidence_kind == "literature"
-    elif t != "temper":
+    elif t not in ("temper", "quench_temper"):  # a 500 °C no hay austenización: sin cifras de temple
         assert res.grain_size is None and res.mechanical_properties is None
     hd = res.hardness
     if m == "astm_a48_class_35" and hd is not None:  # dureza publicada de otra muestra, nunca un cálculo
@@ -137,6 +137,10 @@ def test_sci03_all_seed_pairs_only_modeled_estimates(seed_snapshot, m, t):
         assert f.model_version and f.source_ids and f.validity["review"] == "not_reviewed_by_specialist"
     if m == "astm_a48_class_35":
         assert not facts and r.result_level in ("B", "C")
+    elif t == "quench_temper":
+        # D-47: revenido a 500 °C (protocolo 550–650) dentro de Kang y Lee: cifras con aviso de fuera de rango.
+        assert res.hardness is not None and r.result_level == "A"
+        assert any(w.code == "OUTSIDE_PROTOCOL_RANGE" for w in r.warnings)
     elif t != "temper":
         # 500 °C queda fuera de todo rango de austenización: exploración cualitativa, sin cifras.
         assert not facts and r.result_level == "B"
@@ -190,8 +194,15 @@ def test_model_estimates_at_recommended_practice(seed_snapshot):
     assert dg["CCT"]["user_path"] and dg["TTT"]["user_path"] == []
     assert r.thermal_history and r.microstructure_illustration["kind"] == "generated_illustration"
     assert not any(w.severity == "limitation" for w in r.warnings)
-    bad = eng.simulate(req(m="aisi_1045", t="quench", temp=1100, hold=7.5))
-    assert any(w.code == "OUTSIDE_PROTOCOL_RANGE" for w in bad.warnings) and bad.results.hardness is None
+    # D-47: fuera del rango del protocolo pero dentro del modelo → cifras, con aviso y encabezado «suave».
+    hot = eng.simulate(req(m="aisi_1045", t="quench", temp=1100, hold=7.5))
+    codes = {w.code for w in hot.warnings}
+    assert {"OUTSIDE_PROTOCOL_RANGE", "MODEL_OVERHEATING"} <= codes and hot.results.hardness is not None
+    assert hot.headline["code"] == "HEADLINE_OUT_OF_RANGE_SOFT"
+    # Sin austenización (bajo A1) el modelo no aplica: nivel B, sin dureza.
+    cold = eng.simulate(req(m="aisi_1045", t="quench", temp=700, hold=7.5))
+    assert cold.result_level == "B" and cold.results.hardness is None
+    assert cold.headline["code"] == "HEADLINE_OUT_OF_RANGE"
     v = eng.validate(req(m="aisi_1045", t="quench", temp=845, hold=7.5))
     assert v.protocol["params"]["furnace_temperature"]["min"] == 820
 

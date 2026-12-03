@@ -75,7 +75,7 @@ class LimitationsPanel extends StatelessWidget {
       tilePadding: EdgeInsets.zero,
       leading: const Icon(Icons.fact_check_outlined),
       title: Text(t.lpLimitations),
-      subtitle: Text(t.lpLimitationsCount(warnings.length.toString()), style: context.text.bodySmall),
+      subtitle: Text(warnings.length == 1 ? t.lpLimitationsOne : t.lpLimitationsCount(warnings.length.toString()), style: context.text.bodySmall),
       children: [
         for (final g in order.where(groups.containsKey)) ...[
           Align(alignment: Alignment.centerLeft, child: Text(name(g), style: context.text.labelLarge)),
@@ -142,7 +142,7 @@ class ProtocolPicker extends StatelessWidget {
 }
 
 /// Un parámetro numérico del protocolo: campo, botones, intervalo documentado y fundamento de la cifra.
-class ParamField extends StatefulWidget {
+class ParamField extends ConsumerStatefulWidget {
   const ParamField({super.key, required this.fieldKey, required this.label, required this.icon, required this.param,
       required this.value, required this.unit, required this.onChanged, this.uiMin = 0, this.uiMax = 1600,
       this.step = 5, this.allowEmpty = false, this.emptyLabel});
@@ -155,10 +155,17 @@ class ParamField extends StatefulWidget {
   final bool allowEmpty;
   final String? emptyLabel;
   @override
-  State<ParamField> createState() => _ParamFieldState();
+  ConsumerState<ParamField> createState() => _ParamFieldState();
 }
 
-class _ParamFieldState extends State<ParamField> {
+/// Paso de los botones +/−: el indicado, o uno menor si el intervalo documentado es estrecho (p. ej. 5–7,5 min).
+double adaptiveStep(double step, double? min, double? max) {
+  if (min == null || max == null || max <= min) return step;
+  const nice = [25.0, 10.0, 5.0, 2.5, 1.0, 0.5];
+  return nice.firstWhere((s) => s <= step && s <= (max - min) / 2, orElse: () => .5);
+}
+
+class _ParamFieldState extends ConsumerState<ParamField> {
   late final TextEditingController _c = TextEditingController(text: widget.value == null ? '' : fmtNum(widget.value!));
   String? _err;
 
@@ -166,21 +173,38 @@ class _ParamFieldState extends State<ParamField> {
   void didUpdateWidget(covariant ParamField old) {
     super.didUpdateWidget(old);
     final txt = widget.value == null ? '' : fmtNum(widget.value!);
-    if (double.tryParse(_c.text) != widget.value && _c.text != txt) _c.text = txt;
+    // Si el valor cambia desde fuera (p. ej. «Usar protocolo recomendado»), el texto y el error se reinician juntos.
+    if (_err == null && double.tryParse(_c.text) != widget.value && _c.text != txt) _c.text = txt;
+  }
+
+  late final InvalidFieldsNotifier _invalid = ref.read(invalidFieldsProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _invalid; // se lee ahora: en dispose ya no se puede usar ref
   }
 
   @override
   void dispose() {
     _c.dispose();
+    final inv = _invalid, key = widget.fieldKey;
+    Future.microtask(() => inv.mark(key, false));
     super.dispose();
+  }
+
+  void _error(String? e) {
+    setState(() => _err = e);
+    final inv = _invalid, key = widget.fieldKey;
+    Future.microtask(() => inv.mark(key, e != null));
   }
 
   void _set(double? v) {
     if (v != null && (v < widget.uiMin || v > widget.uiMax)) {
-      setState(() => _err = context.t.paramsOutOfUi);
+      _error(context.t.paramsOutOfUi);
       return;
     }
-    setState(() => _err = null);
+    _error(null);
     widget.onChanged(v);
   }
 
@@ -198,29 +222,33 @@ class _ParamFieldState extends State<ParamField> {
       ]),
       const Gap(FlSpace.s),
       Row(children: [
-        SizedBox(
-          width: 150,
+        Flexible(
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 230),
           child: TextField(
             key: Key(widget.fieldKey),
             controller: _c,
             enabled: p.editable,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            decoration: InputDecoration(labelText: widget.label, suffixText: widget.unit, errorText: _err, isDense: true,
+            // El mensaje de error va debajo, a todo el ancho (dentro del campo se cortaba: «Fuera del rango d…»).
+            decoration: InputDecoration(labelText: widget.label, suffixText: widget.unit,
+                errorText: _err == null ? null : '', errorStyle: const TextStyle(height: 0, fontSize: 0), isDense: true,
                 hintText: widget.allowEmpty ? widget.emptyLabel : null),
             onChanged: (s) {
               if (s.isEmpty && widget.allowEmpty) return _set(null);
               final d = double.tryParse(s);
               if (d == null) {
-                setState(() => _err = t.paramsInvalidNumber);
+                _error(t.paramsInvalidNumber);
               } else {
                 _set(d);
               }
             },
           ),
         ),
+        ),
         if (p.editable)
-          for (final d in [-widget.step, widget.step])
+          for (final d in [-adaptiveStep(widget.step, p.min, p.max), adaptiveStep(widget.step, p.min, p.max)])
             IconButton(
               tooltip: '${d > 0 ? '+' : ''}${fmtNum(d)} ${widget.unit}',
               onPressed: () {
@@ -232,6 +260,12 @@ class _ParamFieldState extends State<ParamField> {
             ),
         if (!p.editable) const Padding(padding: EdgeInsets.only(left: FlSpace.s), child: Icon(Icons.lock_outline, size: 18)),
       ]),
+      if (_err != null)
+        Padding(
+          padding: const EdgeInsets.only(top: FlSpace.xs),
+          child: Text(_err!, key: Key('${widget.fieldKey}Error'),
+              style: context.text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
+        ),
       const Gap(FlSpace.xs),
       Text(t.pRange(fmtRange(p.min, p.max, widget.unit, p.basis == 'pending' ? t.basis('pending') : '—')),
           style: context.text.bodySmall),

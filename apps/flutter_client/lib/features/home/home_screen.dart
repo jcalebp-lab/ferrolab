@@ -14,7 +14,6 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final health = ref.watch(healthProvider);
-    final history = ref.watch(historyProvider);
     final wide = MediaQuery.sizeOf(context).width >= FlLayout.tabletBreakpoint;
     final hero = Card(
       color: context.fl.accentSoft.withValues(alpha: .55),
@@ -107,13 +106,20 @@ class HomeScreen extends ConsumerWidget {
               ),
           ]);
         }),
-        if (history.isNotEmpty) ...[
+        if (ref.watch(lastRunProvider) case final last?) ...[
           const Gap(FlSpace.l),
           SectionCard(
+            key: const Key('lastRunCard'),
             title: t.homeLastSession,
             icon: Icons.history,
-            child: Text('${history.first.result.materialName} · ${history.first.result.input.treatmentId} · '
-                '${fmtNum(history.first.result.input.targetTemperatureC)} °C · ${t.status(history.first.result.status)}'),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('${last.materialName} · ${treatmentName(ref, last.input.treatmentId)} · '
+                  '${fmtNum(last.input.targetTemperatureC)} °C · ${fmtNum(last.input.holdTimeMin)} min'),
+              subtitle: Text(t.status(last.status)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/lab/results'),
+            ),
           ),
         ],
         const Gap(FlSpace.l),

@@ -36,7 +36,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbStep1Body =>
-      'Three real materials and six treatments. Not every combination is supported: FERROLAB tells you why.';
+      'Three real materials and seven treatments. Not every combination is supported: FERROLAB tells you why.';
 
   @override
   String get onbStep2Title => '2. Configure and run';
@@ -444,7 +444,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsSupportsLimit => 'Supports a limit';
 
   @override
-  String get sourceUnverified => 'Reference not verified by the project';
+  String get sourceUnverified =>
+      'Cited work; not checked online by the project';
 
   @override
   String get sourceVerified => 'Verified reference';
@@ -589,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceCorrect => 'Correct!';
 
   @override
-  String get practiceIncorrect => 'Not quite';
+  String get practiceIncorrect => 'Not quite.';
 
   @override
   String practiceScore(Object correct, Object total) {
@@ -651,12 +652,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReduceMotion => 'Reduce motion';
 
   @override
-  String get settingsSound => 'Sound';
-
-  @override
-  String get settingsSoundNote => 'No sounds in this version.';
-
-  @override
   String get settingsAchievements => 'Achievements';
 
   @override
@@ -680,15 +675,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
 
   @override
-  String get settingsAdmin => 'Administration panel';
-
-  @override
-  String get settingsNotifications => 'Notifications';
-
-  @override
-  String get settingsNotificationsNote => 'Off. FERROLAB sends no reminders.';
-
-  @override
   String get sourcesTitle => 'Bibliography and sources';
 
   @override
@@ -702,7 +688,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achAllMaterials => 'Explored all three materials';
 
   @override
-  String get achAllTreatments => 'Tried all six treatments';
+  String get achAllTreatments => 'Tried all seven treatments';
 
   @override
   String get achPractice => 'Five correct practice answers';
@@ -1733,7 +1719,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelCriticalNote =>
-      'Equilibrium temperatures used by the model (Grange 1961). When heating at a real rate, austenite starts and finishes forming somewhat higher (Ac1, Ac3), the more so the faster the heating.';
+      'Ae1 and Ae3 are equilibrium temperatures (Grange 1961); Bs comes from the Li model and Ms from Andrews. When heating at a real rate, austenite starts and finishes forming somewhat higher (Ac1, Ac3), the more so the faster the heating.';
 
   @override
   String get resultsComputedLead =>
@@ -1755,4 +1741,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factSources => 'Sources';
+
+  @override
+  String get paramsFixErrors =>
+      'Fix the values marked in red to continue: an invalid value is never silently replaced.';
+
+  @override
+  String get compatOutOfRange => 'Outside the protocol range';
+
+  @override
+  String get resultsShareLink => 'Copy link';
+
+  @override
+  String get resultsLinkCopied =>
+      'Link copied: opening it repeats this simulation.';
+
+  @override
+  String get shareInvalid => 'The link is invalid or incomplete.';
+
+  @override
+  String get shareLoading => 'Loading the shared simulation…';
+
+  @override
+  String get compareStatus => 'Status';
+
+  @override
+  String get compareCompat => 'Compatibility';
+
+  @override
+  String get comparePoints => '% points';
+
+  @override
+  String get compareNoDiff =>
+      'No computed figure changes between A and B (or one of them has no figures: see the rows with —).';
+
+  @override
+  String get pTemperTemp => 'Tempering temperature';
+
+  @override
+  String get pTemperHold => 'Tempering time';
+
+  @override
+  String get lpLimitationsOne => '1 notice grouped by cause';
 }

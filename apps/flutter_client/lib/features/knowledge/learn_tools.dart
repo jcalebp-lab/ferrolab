@@ -175,7 +175,7 @@ class _LeverStepView extends StatelessWidget {
         ),
       ),
       const Gap(FlSpace.xs),
-      SelectableText(formula, style: context.text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+      SelectionArea(child: Text(formula, style: context.text.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]))),
       Text(t.learnStepRemainder(st.key == 'constituents_hyper' ? right : left, _pct(1 - w)),
           style: context.text.bodySmall),
     ]);

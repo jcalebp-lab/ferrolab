@@ -30,6 +30,17 @@ class RateLimiter:
                 self._hits = defaultdict(deque, {k: v for k, v in self._hits.items() if v})
         return None
 
+    def wait(self, bucket: str, client: str, limit: int, window_s: float = 60.0) -> float | None:
+        """Como check, pero sin contar esta solicitud: para bloquear tras N fallos sin penalizar los aciertos."""
+        now = time.monotonic()
+        with self._lock:
+            q = self._hits.get((bucket, client))
+            if not q:
+                return None
+            while q and now - q[0] > window_s:
+                q.popleft()
+            return max(1.0, window_s - (now - q[0])) if len(q) >= limit else None
+
     def reset(self) -> None:
         with self._lock:
             self._hits.clear()

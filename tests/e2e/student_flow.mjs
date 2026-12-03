@@ -123,8 +123,9 @@ async function flow(viewport, tag) {
     rt.includes('Estimación acotada') && rt.includes('Modelado') && rt.includes('Martensita')
     && !rt.includes('no revisada por un especialista') && !rt.includes('pendiente de revisión por un especialista'));
   check(`${tag}: microestructura generada + diagramas`, rt.includes('Microestructura generada') && rt.includes('Diagramas TTT y CCT'));
-  check(`${tag}: tamaño de grano ASTM y propiedades mecánicas calculadas`,
-    /G ASTM \d/.test(rt) && rt.includes('Grano austenítico previo') && rt.includes('Resistencia a tracción') && /\d+\s*MPa/.test(rt));
+  // Informe JOSU: la resistencia de la martensita sin revenir no se estima (Pavlina–Van Tyne no aplica).
+  check(`${tag}: tamaño de grano ASTM y resistencia sin revenir no estimada`,
+    /G ASTM \d/.test(rt) && rt.includes('Grano austenítico previo') && rt.includes('martensita sin revenir'));
   check(`${tag}: micrografía real citada`, rt.includes('Micrografía real con licencia') && rt.includes('Wikimedia Commons'));
   await page.screenshot({ path: `${OUT}${tag}-09-resultados.png`, fullPage: true });
   await click(page, '¿Por qué ocurrió esto?');

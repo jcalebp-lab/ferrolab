@@ -17,7 +17,6 @@ class SettingsScreen extends ConsumerWidget {
     final s = ref.watch(settingsProvider);
     final n = ref.read(settingsProvider.notifier);
     final ach = ref.watch(achievementsProvider);
-    final health = ref.watch(healthProvider).value;
     final achNames = {
       Achievement.firstRun: t.achFirstRun,
       Achievement.allMaterials: t.achAllMaterials,
@@ -62,9 +61,6 @@ class SettingsScreen extends ConsumerWidget {
               value: s.reduceMotion,
               onChanged: (v) => n.update((x) => x.copyWith(reduceMotion: v)),
             ),
-            SwitchListTile(title: Text(t.settingsSound), subtitle: Text(t.settingsSoundNote), value: false, onChanged: null),
-            SwitchListTile(
-              title: Text(t.settingsNotifications), subtitle: Text(t.settingsNotificationsNote), value: false, onChanged: null),
             SwitchListTile(
               title: Text(t.settingsAchievements),
               subtitle: Text(t.settingsAchievementsNote),
@@ -101,11 +97,6 @@ class SettingsScreen extends ConsumerWidget {
             ),
             ListTile(leading: const Icon(Icons.menu_book_outlined), title: Text(t.settingsSources), onTap: () => context.push('/sources')),
             ListTile(leading: const Icon(Icons.history), title: Text(t.historyTitle), onTap: () => context.push('/history')),
-            ListTile(
-              leading: const Icon(Icons.admin_panel_settings_outlined),
-              title: Text(t.settingsAdmin),
-              onTap: () => context.push('/admin'),
-            ),
           ]),
         ),
         const Gap(FlSpace.m),
@@ -114,8 +105,12 @@ class SettingsScreen extends ConsumerWidget {
         SectionCard(
           title: t.settingsAbout,
           icon: Icons.info_outline,
-          child: Text('${t.appTitle} — ${t.appSubtitle}\n'
-              'engine ${health?.engineVersion ?? '—'} · dataset ${health?.datasetVersion ?? '—'}'),
+          // El panel de administración no se anuncia a los estudiantes: se entra por la dirección /#/admin o con
+          // una pulsación larga aquí. Ocultarlo no es la seguridad: el servidor autoriza cada operación por rol.
+          child: GestureDetector(
+            onLongPress: () => context.push('/admin'),
+            child: Text('${t.appTitle} — ${t.appSubtitle}'),
+          ),
         ),
       ]),
     );
@@ -159,7 +154,6 @@ class _VersionCard extends ConsumerWidget {
         child: Column(children: [
           KeyValue(t.settingsAppVersion, AppConfig.appVersion),
           KeyValue(t.settingsEngineVersion, h?.engineVersion ?? '—'),
-          KeyValue(t.settingsDatasetVersion, h?.datasetVersion ?? '—'),
         ]),
       ),
     );
