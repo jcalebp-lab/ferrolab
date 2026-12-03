@@ -15,7 +15,7 @@ def get_state(request: Request) -> AppState:
     return request.app.state.ferrolab
 
 
-_proxy_logged = False
+_proxy_logged = 0
 
 
 def client_key(request: Request) -> str:
@@ -24,10 +24,13 @@ def client_key(request: Request) -> str:
     global _proxy_logged
     hops = get_state(request).settings.trusted_proxy_hops
     xff = [h.strip() for v in request.headers.getlist("x-forwarded-for") for h in v.split(",") if h.strip()]
-    if not _proxy_logged and xff:
-        _proxy_logged = True  # una vez por proceso y sin IPs (privacidad): para comprobar la configuración del proxy
-        log.info("proxy headers: xff_entries=%d trusted_hops=%d cf_connecting_ip=%s true_client_ip=%s", len(xff),
-                 hops, "cf-connecting-ip" in request.headers, "true-client-ip" in request.headers)
+    if _proxy_logged < 8 and xff:
+        _proxy_logged += 1  # pocas veces por proceso y sin IPs (privacidad): para comprobar la cadena de proxies
+        cf = request.headers.get("cf-connecting-ip")
+        pos = [len(xff) - i for i, h in enumerate(xff) if h == cf]
+        log.info("proxy headers: xff_entries=%d trusted_hops=%d cf_pos_from_right=%s true_client_eq_cf=%s "
+                 "conn_eq_cf=%s", len(xff), hops, pos, request.headers.get("true-client-ip") == cf,
+                 bool(request.client) and request.client.host == cf)
     if hops > 0 and len(xff) >= hops:
         return xff[-hops]
     return request.client.host if request.client else "unknown"
