@@ -289,3 +289,21 @@ def test_admin_auth_failures_are_rate_limited(settings_factory):
     codes = [c.get("/api/v1/admin/me").status_code for _ in range(5)]  # sin credenciales: 401
     assert codes == [401, 401, 401, 429, 429]
     assert "retry-after" in {k.lower() for k in c.get("/api/v1/admin/me").headers}
+
+
+def test_admin_lockout_ignores_expired_sessions_and_spoofed_forwarded_for(settings_factory, token):
+    """Revisión de código: una sesión caducada no bloquea al administrador, y cambiar la primera entrada de
+    X-Forwarded-For (la escribe el cliente) no sirve para saltarse el bloqueo; cuenta la que añade el proxy."""
+    from app.main import create_app
+    from fastapi.testclient import TestClient
+
+    c = TestClient(create_app(settings_factory(admin_auth_failures_per_15min=3)))
+    expired = {"Authorization": f"Bearer {token("00000000-0000-0000-0000-000000000001", exp_in=-3600)}"}
+    r = [c.get("/api/v1/admin/me", headers={**expired, "X-Forwarded-For": "9.9.9.9"}) for _ in range(5)]
+    assert [x.status_code for x in r] == [401] * 5
+    assert r[0].json()["error"]["details"] == {"reason": "expired"}
+    spoof = [c.get("/api/v1/admin/me", headers={"X-Forwarded-For": f"10.0.0.{i}, 8.8.8.8"}).status_code
+             for i in range(5)]
+    assert spoof == [401, 401, 401, 429, 429]
+    # Otro cliente real (otra IP añadida por el proxy) no queda bloqueado.
+    assert c.get("/api/v1/admin/me", headers={"X-Forwarded-For": "8.8.4.4"}).status_code == 401

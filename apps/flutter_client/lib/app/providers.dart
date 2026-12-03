@@ -199,7 +199,10 @@ class SimulationController extends Notifier<SimState> {
       protocolId: i.protocolId,
       bathTemperatureC: i.bathTemperatureC,
       bathTimeMin: i.bathTimeMin,
-      priorMode: i.priorMode);
+      priorMode: i.priorMode,
+      priorProtocolId: i.priorProtocolId,
+      priorTemperatureC: i.priorTemperatureC,
+      priorHoldMin: i.priorHoldMin);
 
   Future<void> validate() async {
     final input = state.input;
@@ -350,7 +353,7 @@ class InvalidFieldsNotifier extends Notifier<Set<String>> {
   @override
   Set<String> build() => const {};
   void mark(String key, bool invalid) {
-    if (invalid == state.contains(key)) return;
+    if (!ref.mounted || invalid == state.contains(key)) return; // la app ya se cerró (el campo se elimina después)
     state = invalid ? {...state, key} : ({...state}..remove(key));
   }
 

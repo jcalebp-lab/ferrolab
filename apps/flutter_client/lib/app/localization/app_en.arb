@@ -614,5 +614,6 @@
   "compareNoDiff": "No computed figure changes between A and B (or one of them has no figures: see the rows with —).",
   "pTemperTemp": "Tempering temperature",
   "pTemperHold": "Tempering time",
-  "lpLimitationsOne": "1 notice grouped by cause"
+  "lpLimitationsOne": "1 notice grouped by cause",
+  "adminUnreviewedTag": "unreviewed"
 }

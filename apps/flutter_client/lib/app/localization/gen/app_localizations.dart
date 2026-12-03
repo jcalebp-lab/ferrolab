@@ -3253,6 +3253,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'1 aviso agrupado por causa'**
   String get lpLimitationsOne;
+
+  /// No description provided for @adminUnreviewedTag.
+  ///
+  /// In es, this message translates to:
+  /// **'sin revisar'**
+  String get adminUnreviewedTag;
 }
 
 class _AppLocalizationsDelegate

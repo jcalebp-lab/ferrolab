@@ -1,18 +1,35 @@
 from __future__ import annotations
 
+import logging
+
 from fastapi import Depends, Query, Request
 
 from ..core.errors import ApiError
 from ..core.security import AdminPrincipal, bearer, verify_token
 from ..services.state import AppState
 
+log = logging.getLogger("ferrolab.api")
+
 
 def get_state(request: Request) -> AppState:
     return request.app.state.ferrolab
 
 
+_proxy_logged = False
+
+
 def client_key(request: Request) -> str:
-    # Sin X-Forwarded-For por defecto (falsificable). Detrás de un proxy, configúrelo en el servidor ASGI.
+    """IP del cliente para los límites de uso. Nunca la primera entrada de X-Forwarded-For: la escribe el propio
+    cliente y bastaría con cambiarla para saltarse los límites. Se toma la que añadió el proxy de confianza."""
+    global _proxy_logged
+    hops = get_state(request).settings.trusted_proxy_hops
+    xff = [h.strip() for v in request.headers.getlist("x-forwarded-for") for h in v.split(",") if h.strip()]
+    if not _proxy_logged and xff:
+        _proxy_logged = True  # una vez por proceso y sin IPs (privacidad): para comprobar la configuración del proxy
+        log.info("proxy headers: xff_entries=%d trusted_hops=%d cf_connecting_ip=%s true_client_ip=%s", len(xff),
+                 hops, "cf-connecting-ip" in request.headers, "true-client-ip" in request.headers)
+    if hops > 0 and len(xff) >= hops:
+        return xff[-hops]
     return request.client.host if request.client else "unknown"
 
 
@@ -42,15 +59,16 @@ def admin(request: Request, st: AppState = Depends(get_state)) -> AdminPrincipal
         raise ApiError(429, "rate_limited", "Demasiados intentos fallidos; espera antes de volver a intentarlo",
                        {"retry_after_s": round(wait)}, headers={"Retry-After": str(round(wait))})
     try:
-        token = bearer(request)
+        claims = verify_token(bearer(request), st.settings)
         if st.repo is None:
             raise ApiError(503, "dependency_unavailable", "La administración requiere base de datos")
-        claims = verify_token(token, st.settings)
         m = st.repo.membership(str(claims["sub"]))
         if m is None or m["status"] != "active":
             raise ApiError(403, "forbidden", "Tu cuenta no tiene permisos de administración")
     except ApiError as e:
-        if e.status in (401, 403):
+        # Solo cuentan los intentos que parecen de alguien sin permiso: token ausente o falso, o cuenta sin rol.
+        # Una sesión caducada es lo normal tras ~1 h y no debe bloquear al administrador legítimo.
+        if e.status in (401, 403) and e.details.get("reason") != "expired":
             st.limiter.check("admin_fail", client, 10**9, ADMIN_FAIL_WINDOW_S)  # solo registra el fallo
         raise
     return AdminPrincipal(user_id=str(m["user_id"]), email=m.get("email"), role=m["role"])

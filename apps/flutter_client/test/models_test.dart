@@ -91,6 +91,14 @@ void main() {
         ('martemper', 7.5, 'prot_1045_martemper_x', 330.0, 2.5));
   });
 
+  test('código v3: conserva el temple previo de un revenido del historial', () {
+    final i = SimulationInput(materialId: 'aisi_1045', treatmentId: 'temper', targetTemperatureC: 400, holdTimeMin: 60,
+        priorMode: 'history', priorProtocolId: 'prot_1045_quench_x', priorTemperatureC: 900, priorHoldMin: 45);
+    final b = ActivityCode.decode(ActivityCode.encode(i))!;
+    expect((b.priorMode, b.priorProtocolId, b.priorTemperatureC, b.priorHoldMin),
+        ('history', 'prot_1045_quench_x', 900.0, 45.0));
+  });
+
   test('paso de los botones se adapta a un intervalo estrecho', () {
     expect(adaptiveStep(5, 5, 7.5), 1); // 5–7,5 min: ±1 min, no ±5
     expect(adaptiveStep(5, 820, 850), 5);

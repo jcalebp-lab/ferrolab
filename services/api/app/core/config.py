@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     simulation_rate_limit_per_minute: int = 30
     tutor_rate_limit_per_minute: int = 6
     admin_auth_failures_per_15min: int = 10  # intentos fallidos de acceso al panel por cliente
+    # Proxies de confianza delante de la API (Render = 1). La IP del cliente es la entrada de X-Forwarded-For que
+    # añadió el último proxy (contando desde la derecha); las de la izquierda las puede inventar el cliente. 0 = sin
+    # proxy: se usa la conexión directa.
+    trusted_proxy_hops: int = 1
     max_body_bytes: int = 32_768
 
     # Tutor IA: apagado por defecto (doc 11 §7).

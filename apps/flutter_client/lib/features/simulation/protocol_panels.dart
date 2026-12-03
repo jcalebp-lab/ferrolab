@@ -173,9 +173,22 @@ class _ParamFieldState extends ConsumerState<ParamField> {
   void didUpdateWidget(covariant ParamField old) {
     super.didUpdateWidget(old);
     final txt = widget.value == null ? '' : fmtNum(widget.value!);
-    // Si el valor cambia desde fuera (p. ej. «Usar protocolo recomendado»), el texto y el error se reinician juntos.
-    if (_err == null && double.tryParse(_c.text) != widget.value && _c.text != txt) _c.text = txt;
+    if (widget.value != old.value && _parse(_c.text) != widget.value) {
+      // Cambio desde fuera (otro protocolo, «Usar protocolo recomendado»): el texto y el error se reinician juntos;
+      // si no, un error anterior dejaría bloqueado «Revisar» con un valor que ya no es el que se ve.
+      _c.text = txt;
+      if (_err != null) {
+        _err = null; // build() se ejecuta justo después: no hace falta setState
+        final inv = _invalid, key = widget.fieldKey;
+        Future.microtask(() => inv.mark(key, false));
+      }
+    } else if (_err == null && _parse(_c.text) != widget.value && _c.text != txt) {
+      _c.text = txt;
+    }
   }
+
+  /// Acepta coma o punto decimal (los teclados en español muestran la coma).
+  static double? _parse(String s) => double.tryParse(s.replaceAll(',', '.'));
 
   late final InvalidFieldsNotifier _invalid = ref.read(invalidFieldsProvider.notifier);
 
@@ -230,14 +243,14 @@ class _ParamFieldState extends ConsumerState<ParamField> {
             controller: _c,
             enabled: p.editable,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             // El mensaje de error va debajo, a todo el ancho (dentro del campo se cortaba: «Fuera del rango d…»).
             decoration: InputDecoration(labelText: widget.label, suffixText: widget.unit,
                 errorText: _err == null ? null : '', errorStyle: const TextStyle(height: 0, fontSize: 0), isDense: true,
                 hintText: widget.allowEmpty ? widget.emptyLabel : null),
             onChanged: (s) {
               if (s.isEmpty && widget.allowEmpty) return _set(null);
-              final d = double.tryParse(s);
+              final d = _parse(s);
               if (d == null) {
                 _error(t.paramsInvalidNumber);
               } else {

@@ -1,7 +1,7 @@
 name: ferrolab
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.10.0+19
+version: 0.10.1+20
 
 environment:
   sdk: ^3.14.0

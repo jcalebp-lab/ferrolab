@@ -1,4 +1,5 @@
 import 'package:ferrolab/features/results/results_screen.dart';
+import 'package:ferrolab/features/simulation/protocol_panels.dart';
 import 'package:ferrolab/features/simulation/wizard_screens.dart';
 import 'package:ferrolab/shared/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,5 +80,28 @@ void main() {
     expect(txt, contains('HRC'));
     expect(find.textContaining('Lo que indica la fuente del protocolo'), findsOneWidget);
     expect(find.textContaining('src_li_1998'), findsNothing); // sin códigos internos
+  });
+
+  testWidgets('ParamField: acepta coma decimal y un cambio externo borra el error', (tester) async {
+    final param = ProtocolParam(key: 'hold_time', unit: 'min', min: 5, max: 7.5, ref: 6, basis: 'source',
+        editable: true, outside: false);
+    var v = 6.0;
+    late StateSetter setParent;
+    await tester.pumpWidget(await harness(Scaffold(body: StatefulBuilder(builder: (c, s) {
+      setParent = s;
+      return ParamField(fieldKey: 'holdField', label: 'Tiempo', icon: Icons.timer, param: param, value: v,
+          unit: 'min', uiMax: 1440, onChanged: (x) => s(() => v = x ?? v));
+    }))));
+    await tester.enterText(find.byKey(const Key('holdField')), '7,5');
+    await tester.pump();
+    expect(v, 7.5);
+    await tester.enterText(find.byKey(const Key('holdField')), '9999');
+    await tester.pump();
+    expect(find.byKey(const Key('holdFieldError')), findsOneWidget);
+    // «Usar protocolo recomendado»: el valor cambia desde fuera, el texto se repone y el error desaparece.
+    setParent(() => v = 6);
+    await tester.pump();
+    expect(find.byKey(const Key('holdFieldError')), findsNothing);
+    expect(find.widgetWithText(TextField, '6'), findsOneWidget);
   });
 }

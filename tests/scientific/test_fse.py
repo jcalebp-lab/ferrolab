@@ -520,3 +520,13 @@ def test_isothermal_path_drawn_on_ttt(seed_snapshot):
     dg = {d["kind"]: d for d in r.diagrams}
     if dg:
         assert dg["TTT"]["user_path"] and dg["CCT"]["user_path"]
+
+
+def test_prior_quench_temperature_respects_melting_limit(seed_snapshot):
+    """Revisión de código: un revenido «del historial» no puede partir de un temple por encima del solidus."""
+    e = ScientificEngine(seed_snapshot)
+    r = e.validate(req("aisi_1045", "temper", 400.0, 60.0, prior_mode="history", prior_temperature_c=1550.0))
+    assert not r.can_run
+    assert any(w.code == "TEMPERATURE_ABOVE_PHYSICAL_LIMIT" and w.field == "prior_temperature_c" for w in r.warnings)
+    ok = e.validate(req("aisi_1045", "temper", 400.0, 60.0, prior_mode="history", prior_temperature_c=850.0))
+    assert not any(w.code == "TEMPERATURE_ABOVE_PHYSICAL_LIMIT" for w in ok.warnings)

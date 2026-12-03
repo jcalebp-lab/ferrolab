@@ -158,6 +158,14 @@ class Notice extends StatelessWidget {
 }
 
 /// Pantalla de error: distingue red (reintentar) de error de API (código de soporte).
+/// Mensaje localizado para un error (nunca el texto interno de la excepción).
+String errorText(BuildContext context, Object error) {
+  final t = context.t;
+  if (error is NetworkException) return t.networkError;
+  if (error is ApiException) return error.status == 429 ? t.rateLimited : (error.status >= 500 ? t.internalError : error.message);
+  return t.internalError;
+}
+
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.error, this.onRetry});
   final Object error;
@@ -165,17 +173,8 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final String msg;
-    String? support;
-    if (error is NetworkException) {
-      msg = t.networkError;
-    } else if (error is ApiException) {
-      final e = error as ApiException;
-      msg = e.status == 429 ? t.rateLimited : (e.status >= 500 ? t.internalError : e.message);
-      support = e.requestId;
-    } else {
-      msg = t.internalError;
-    }
+    final msg = errorText(context, error);
+    final support = error is ApiException ? (error as ApiException).requestId : null;
     return Padding(
       padding: const EdgeInsets.all(FlSpace.l),
       child: Column(mainAxisSize: MainAxisSize.min, children: [

@@ -220,7 +220,7 @@ class _RecordsState extends ConsumerState<_Records> {
         future: _f,
         builder: (c, s) {
           if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (s.hasError) return ErrorView(error: s.error!, onRetry: _reload);
+          if (s.hasError) return _AdminError(s.error!, onRetry: _reload);
           final items = (s.data!['items'] as List).cast<Json>();
           return Column(children: [
             for (final it in items)
@@ -379,17 +379,22 @@ class _RecordEditorState extends ConsumerState<_RecordEditor> {
   }
 }
 
-class _AdminError extends StatelessWidget {
-  const _AdminError(this.e);
+class _AdminError extends ConsumerWidget {
+  const _AdminError(this.e, {this.onRetry});
   final Object e;
+  final VoidCallback? onRetry;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Sesión caducada o rechazada: volver al inicio de sesión en vez de dejar el panel lleno de errores.
+    if (e is ApiException && (e as ApiException).status == 401) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(adminSessionProvider.notifier).logout());
+    }
     if (e is ApiException) {
       final x = e as ApiException;
       final detail = x.details.isEmpty ? '' : '\n${const JsonEncoder.withIndent('  ').convert(x.details)}';
       return Notice('${x.status} ${x.code}: ${x.message}$detail', kind: 'warning');
     }
-    return ErrorView(error: e);
+    return ErrorView(error: e, onRetry: onRetry);
   }
 }
 
@@ -458,7 +463,7 @@ class _ReleasesState extends ConsumerState<_Releases> {
         future: _f,
         builder: (c, s) {
           if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (s.hasError) return ErrorView(error: s.error!);
+          if (s.hasError) return _AdminError(s.error!);
           return Column(children: [
             for (final r in (s.data!['items'] as List).cast<Json>())
               Card(
@@ -466,7 +471,7 @@ class _ReleasesState extends ConsumerState<_Releases> {
                 child: ListTile(
                   title: Text(r['semantic_version'] as String),
                   subtitle: Text('${(r['checksum'] as String).substring(0, 12)}… · ${r['created_at']}'
-                      '${r['contains_unreviewed_content'] == true ? ' · unreviewed' : ''}'),
+                      '${r['contains_unreviewed_content'] == true ? ' · ${t.adminUnreviewedTag}' : ''}'),
                   trailing: r['is_active'] == true
                       ? Pill(icon: Icons.check, label: t.adminActive, background: context.fl.evidenceValidatedBg)
                       : TextButton(onPressed: () => _call('/api/v1/admin/releases/${r['id']}/activate', const {}),
@@ -490,7 +495,7 @@ class _Audit extends ConsumerWidget {
       future: f,
       builder: (c, s) {
         if (s.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-        if (s.hasError) return ErrorView(error: s.error!);
+        if (s.hasError) return _AdminError(s.error!);
         return PageBody(maxWidth: 900, children: [
           for (final a in (s.data!['items'] as List).cast<Json>())
             ListTile(

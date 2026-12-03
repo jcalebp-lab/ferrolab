@@ -47,6 +47,12 @@ def verify_token(token: str, s: Settings) -> dict:
             return jwt.decode(token, key, algorithms=["RS256", "ES256"], **kwargs)
         if s.supabase_jwt_secret:
             return jwt.decode(token, s.supabase_jwt_secret.get_secret_value(), algorithms=["HS256"], **kwargs)
+    except jwt.ExpiredSignatureError as exc:
+        # Sesión caducada (normal tras ~1 h): no cuenta como intento fallido (ver deps.admin).
+        raise ApiError(401, "unauthenticated", "La sesión caducó; vuelve a iniciar sesión",
+                       {"reason": "expired"}) from exc
+    except jwt.PyJWKClientConnectionError as exc:
+        raise ApiError(503, "dependency_unavailable", "No se pudo contactar el servicio de autenticación") from exc
     except jwt.PyJWTError as exc:
         raise ApiError(401, "unauthenticated", "Token inválido o expirado") from exc
     raise ApiError(503, "dependency_unavailable", "La autenticación de administración no está configurada")

@@ -1789,4 +1789,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lpLimitationsOne => '1 aviso agrupado por causa';
+
+  @override
+  String get adminUnreviewedTag => 'sin revisar';
 }

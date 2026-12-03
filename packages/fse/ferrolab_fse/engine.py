@@ -283,6 +283,12 @@ class ScientificEngine:
             ctx.warn("TEMPERATURE_ABOVE_PHYSICAL_LIMIT", "blocking", "target_temperature_c", group="input",
                      temperature_c=_fmt(req.target_temperature_c), limit_c=_fmt(guard.max_temperature_c),
                      guard_review=guard.review_status.value)
+        # El temple previo de un revenido «del historial» también debe respetar el límite de fusión.
+        if guard is not None and treatment.id == TreatmentId.TEMPER and req.prior_mode == "history" \
+                and req.prior_temperature_c is not None and req.prior_temperature_c >= guard.max_temperature_c:
+            ctx.warn("TEMPERATURE_ABOVE_PHYSICAL_LIMIT", "blocking", "prior_temperature_c", group="input",
+                     temperature_c=_fmt(req.prior_temperature_c), limit_c=_fmt(guard.max_temperature_c),
+                     guard_review=guard.review_status.value)
         # Revenido por encima de A1 (informe JOSU, error 9): explicar la reaustenización, no solo «fuera de rango».
         if is_steel and treatment.id in (TreatmentId.TEMPER, TreatmentId.QUENCH_TEMPER) \
                 and (ae1 := metallurgy_practice.ae1_nominal(material.id.value)) is not None \

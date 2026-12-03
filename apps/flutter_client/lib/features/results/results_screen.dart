@@ -270,7 +270,12 @@ class ResultFactCard extends StatelessWidget {
     final g = q.group;
     if (g == null || g.isEmpty || g.values.first.unit != 'fraction') return null;
     final coarse = g.values.any((f) => _bandWidth(f) > .3);
-    return roundPercents([for (final f in g.values) f.value], step: coarse ? 5 : 1).map((v) => '≈ $v %').toList();
+    final step = coarse ? 5 : 1;
+    final fr = [for (final f in g.values) f.value];
+    // Un constituyente presente pero que redondea a 0 se muestra «< 5 %» (o «< 1 %»), no «≈ 0 %».
+    return [
+      for (final (i, v) in roundPercents(fr, step: step).indexed) v == 0 && fr[i] > 0 ? '< $step %' : '≈ $v %'
+    ];
   }
 
   static double _bandWidth(ResultFact f) {
@@ -528,7 +533,8 @@ class _KeepLearning extends ConsumerWidget {
     SimulationInput same({double? temp, double? hold}) => SimulationInput(materialId: i.materialId,
         treatmentId: i.treatmentId, initialConditionId: i.initialConditionId, protocolId: i.protocolId,
         targetTemperatureC: temp ?? i.targetTemperatureC, holdTimeMin: hold ?? i.holdTimeMin,
-        bathTemperatureC: i.bathTemperatureC, bathTimeMin: i.bathTimeMin, priorMode: i.priorMode);
+        bathTemperatureC: i.bathTemperatureC, bathTimeMin: i.bathTimeMin, priorMode: i.priorMode,
+        priorProtocolId: i.priorProtocolId, priorTemperatureC: i.priorTemperatureC, priorHoldMin: i.priorHoldMin);
     // Otro tratamiento: con SU protocolo de referencia (no con la temperatura de este, que no tendría sentido).
     List<PairDto> pairs;
     Map<String, String> names;
@@ -573,7 +579,7 @@ class _KeepLearning extends ConsumerWidget {
                 if (context.mounted) context.push('/compare');
               } on Object catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(context, e))));
                 }
               }
             },

@@ -922,5 +922,6 @@
   "compareNoDiff": "Ninguna cifra calculada cambia entre A y B (o una de las dos no tiene cifras: mira las filas con —).",
   "pTemperTemp": "Temperatura de revenido",
   "pTemperHold": "Tiempo de revenido",
-  "lpLimitationsOne": "1 aviso agrupado por causa"
+  "lpLimitationsOne": "1 aviso agrupado por causa",
+  "adminUnreviewedTag": "sin revisar"
 }
