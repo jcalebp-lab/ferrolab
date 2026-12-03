@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "fastapi": {
+      "commit": "0f7b6fd38a70f53680cc4b78123873c41c6ae04a",
+      "computedHash": "141f0146e357365d518029ccc74e5b0a256f9a352573c65856780995d1bea52c",
+      "installMode": "copy",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-build-responsive-layout": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "bdb7ab7ca812ee719237a718376a5f2e15b659201ff66818f1012c5d13751487",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-build-responsive-layout/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-fix-layout-issues": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "66c9d468f894704bfd760c9c6f60651e634fadb099f1977ab9d4e2bf73eb5fc1",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-fix-layout-issues/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-setup-localization": {
+      "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02",
+      "computedHash": "4b4214e30accca0601e7f1d929a44caaa126fe9440d80463198e6ab10e23cdc7",
+      "installMode": "copy",
+      "skillPath": "skills/flutter-setup-localization/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "supabase": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "installMode": "copy",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "installMode": "copy",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

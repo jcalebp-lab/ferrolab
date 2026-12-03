@@ -41,3 +41,9 @@ motor científico determinista en Python (FSE) + Supabase/PostgreSQL. Publicado 
   `lib/core/config.dart` (`appVersion`).
 - Textos visibles siempre localizados (ES/EN); nada de textos sueltos en el código Flutter.
 - Para publicar una versión completa usa `/publicar-version x.y.z`.
+
+## Habilidades oficiales instaladas (skills.sh, `skills-lock.json`)
+- `supabase` y `supabase-postgres-best-practices`: cárgalas antes de tocar la base de datos, RLS o migraciones.
+- `fastapi`: convenciones de la API. `flutter-add-widget-test`, `flutter-fix-layout-issues`,
+  `flutter-build-responsive-layout`, `flutter-setup-localization`: trabajo en la app Flutter.
+- Actualizar: `npx skills update -p -y` (revisa el cambio antes de guardarlo).

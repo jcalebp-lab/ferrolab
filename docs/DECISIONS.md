@@ -98,3 +98,7 @@ Precedencia aplicada (README §6): **seguridad/ley/licencia > evidencia científ
   - Agente `revisor-cientifico` (`.claude/agents`): solo lectura; comprueba que cada cifra nueva tenga fuente.
   - Conector `context7` (`.mcp.json`): documentación actualizada de Flutter, FastAPI y demás bibliotecas. Claude Code pide aprobarlo la primera vez.
 - Los hooks no cubren cambios hechos con comandos de terminal; la regla sigue escrita en `CLAUDE.md`.
+
+## D-45 · Habilidades oficiales de skills.sh
+- Instaladas en el proyecto (copiadas en `.claude/skills/`, versión fijada en `skills-lock.json`) solo las publicadas por los propios fabricantes: Supabase (`supabase`, `supabase-postgres-best-practices`), Flutter (4 de `flutter/agent-plugins`) y FastAPI (`fastapi`). Revisadas: solo contienen instrucciones en Markdown, sin programas.
+- Primera revisión de Supabase con la habilidad (03-12-2026, solo lectura): 0 tablas sin RLS, 0 permisos para `anon`/`authenticated`, 0 vistas; el usuario `ferrolab_app` no es superusuario ni salta RLS. La única función `SECURITY DEFINER` es `rls_auto_enable` (de Supabase, activa RLS en tablas nuevas; no la pueden ejecutar `anon` ni `authenticated`). Avisos informativos esperados: RLS sin políticas (denegación por defecto, diseño D-02) y 25 claves foráneas sin índice en tablas de pocas filas (sin impacto hoy; revisar si `simulations` crece).
