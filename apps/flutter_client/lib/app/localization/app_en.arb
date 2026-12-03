@@ -292,7 +292,7 @@
   "diagTitle": "TTT and CCT diagrams of your practice",
   "diagTtt": "TTT",
   "diagCct": "CCT",
-  "diagTttNote": "TTT: time to start (1%) and finish (99%) each transformation at constant temperature. Your curve shows the actual cooling of the specimen center.",
+  "diagTttNote": "TTT: time to start (1 %) and finish (99 %) each transformation if temperature is held constant. It only applies to isothermal holds: continuous cooling is read on the CCT, so your curve only appears here if the cycle has an isothermal bath. Model note (Li 1998): in ~0.45 % C steels its ferrite-start curve can fall to the right of the pearlite one; this is a limitation of the published model, not a drawing error. In measured diagrams of hypoeutectoid steels proeutectoid ferrite usually starts first.",
   "diagCctNote": "CCT: start of each transformation under continuous cooling at constant rates. Where your curve crosses a region, that constituent forms.",
   "diagYourPath": "Your practice (center)",
   "diagAxes": "x axis: time from start of cooling (s, log scale). y axis: temperature (°C). Li et al. (1998) model, nominal composition, ASTM G {g} (computed).",
@@ -600,5 +600,11 @@
   "learnTttAHold": "At {t} °C the curves give: {times}. After {hold} the model computes: {fractions}. The remaining austenite becomes martensite when quenched below Ms = {ms} °C. Constituents of 5 % or more are named.",
   "learnTttAStart": "Read on the Ps curve at {t} °C: {time}.",
   "learnTttANose": "The nose is the shortest-time point of the Ps curve: {time} at {t} °C. To avoid pearlite you must cool faster than that through that zone.",
-  "learnTttAMs": "Ms = {ms} °C (Andrews). The other options are different diagram lines: Bs = {bs} °C (bainite start) and Ae1 = {ae1} °C (eutectoid)."
+  "learnTttAMs": "Ms = {ms} °C (Andrews). The other options are different diagram lines: Bs = {bs} °C (bainite start) and Ae1 = {ae1} °C (eutectoid).",
+  "modelCriticalNote": "Equilibrium temperatures used by the model (Grange 1961). When heating at a real rate, austenite starts and finishes forming somewhat higher (Ac1, Ac3), the more so the faster the heating.",
+  "resultsComputedLead": "What the model computed (center of the reference specimen):",
+  "resultsProtocolSays": "What the protocol's source states (under its own conditions)",
+  "resultsComputedHardness": "Hardness ≈ {center}",
+  "resultsComputedHardness2": "Hardness ≈ {center} at the center and ≈ {surface} at the surface",
+  "factSources": "Sources"
 }

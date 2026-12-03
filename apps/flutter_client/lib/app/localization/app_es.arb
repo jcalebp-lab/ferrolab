@@ -349,7 +349,7 @@
   "diagTitle": "Diagramas TTT y CCT de tu práctica",
   "diagTtt": "TTT",
   "diagCct": "CCT",
-  "diagTttNote": "TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Tu curva muestra el enfriamiento real del centro de la probeta.",
+  "diagTttNote": "TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Solo vale para mantenimientos isotérmicos: un enfriamiento continuo se lee en el CCT, por eso aquí tu curva solo aparece si el ciclo tiene un baño isotérmico. Nota del modelo (Li 1998): en aceros de ~0,45 % C su curva de inicio de ferrita puede quedar a la derecha de la de perlita; es un límite del modelo publicado, no un error de dibujo. En los diagramas medidos de aceros hipoeutectoides la ferrita proeutectoide suele empezar antes.",
   "diagCctNote": "CCT: inicio de cada transformación en enfriamiento continuo a velocidades constantes. Donde tu curva cruza una zona, se forma ese constituyente.",
   "diagYourPath": "Tu práctica (centro)",
   "diagAxes": "Eje x: tiempo desde el inicio del enfriamiento (s, escala logarítmica). Eje y: temperatura (°C). Modelo de Li et al. (1998), composición nominal, G ASTM {g} (calculado).",
@@ -908,5 +908,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "modelCriticalNote": "Temperaturas de equilibrio que usa el modelo (Grange 1961). Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.",
+  "resultsComputedLead": "Lo que calculó el modelo (centro de la probeta de referencia):",
+  "resultsProtocolSays": "Lo que indica la fuente del protocolo (en sus propias condiciones)",
+  "resultsComputedHardness": "Dureza ≈ {center}",
+  "resultsComputedHardness2": "Dureza ≈ {center} en el centro y ≈ {surface} en la superficie",
+  "factSources": "Fuentes"
 }

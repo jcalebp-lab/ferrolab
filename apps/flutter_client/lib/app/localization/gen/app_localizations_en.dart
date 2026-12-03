@@ -946,7 +946,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagTttNote =>
-      'TTT: time to start (1%) and finish (99%) each transformation at constant temperature. Your curve shows the actual cooling of the specimen center.';
+      'TTT: time to start (1 %) and finish (99 %) each transformation if temperature is held constant. It only applies to isothermal holds: continuous cooling is read on the CCT, so your curve only appears here if the cycle has an isothermal bath. Model note (Li 1998): in ~0.45 % C steels its ferrite-start curve can fall to the right of the pearlite one; this is a limitation of the published model, not a drawing error. In measured diagrams of hypoeutectoid steels proeutectoid ferrite usually starts first.';
 
   @override
   String get diagCctNote =>
@@ -1730,4 +1730,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String learnTttAMs(String ms, String bs, String ae1) {
     return 'Ms = $ms °C (Andrews). The other options are different diagram lines: Bs = $bs °C (bainite start) and Ae1 = $ae1 °C (eutectoid).';
   }
+
+  @override
+  String get modelCriticalNote =>
+      'Equilibrium temperatures used by the model (Grange 1961). When heating at a real rate, austenite starts and finishes forming somewhat higher (Ac1, Ac3), the more so the faster the heating.';
+
+  @override
+  String get resultsComputedLead =>
+      'What the model computed (center of the reference specimen):';
+
+  @override
+  String get resultsProtocolSays =>
+      'What the protocol\'s source states (under its own conditions)';
+
+  @override
+  String resultsComputedHardness(Object center) {
+    return 'Hardness ≈ $center';
+  }
+
+  @override
+  String resultsComputedHardness2(Object center, Object surface) {
+    return 'Hardness ≈ $center at the center and ≈ $surface at the surface';
+  }
+
+  @override
+  String get factSources => 'Sources';
 }

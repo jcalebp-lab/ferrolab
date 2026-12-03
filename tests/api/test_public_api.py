@@ -58,13 +58,15 @@ def test_simulation_envelope_and_nulls(client):
     assert body["simulation_status"] == "completed"
     res = body["results"]
     assert res["grain_size"]["unit"] == "ASTM_G" and res["grain_size"]["method"] == "lee_2008_astm_e112"
-    assert res["mechanical_properties"]["tensile_strength"]["unit"] == "MPa"
+    # Martensita sin revenir: la resistencia no se estima (frágil; informe JOSU, error 8) y se explica por qué.
+    assert res["mechanical_properties"] is None
+    assert body["result_status"]["mechanical_properties"]["reason_code"] == "WHY_STRENGTH_UNTEMPERED"
     assert res["hardness"]["evidence_kind"] == "modeled" and res["hardness"]["model_version"]
     # Micrografía real comparable (martensita en SAE 1045), con licencia verificada.
     assert body["micrograph"]["match_quality"] == "comparable" and body["micrograph"]["license_verified"]
     assert body["related_micrographs"]
     assert not any(w["code"] in ("MODEL_ESTIMATE_NOT_REVIEWED", "REVIEW_PENDING") for w in body["warnings"])
-    assert {"MODEL_ESTIMATES", "GRAIN_MODEL", "STRENGTH_FROM_HARDNESS"} <= {a["code"] for a in body["assumptions"]}
+    assert {"MODEL_ESTIMATES", "GRAIN_MODEL"} <= {a["code"] for a in body["assumptions"]}
     assert body["thermal_history"] and body["schematic_cycle"] is None
     assert body["protocol_card"]["params"]["furnace_temperature"]["ref"] == 845
     assert body["result_level"] in ("A", "B") and body["headline"]["code"].startswith("HEADLINE_")

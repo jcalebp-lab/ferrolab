@@ -336,6 +336,14 @@
       "notes": "Licencia, autor y descripción leídos de los metadatos oficiales de cada archivo (API de Commons)."
     },
     {
+      "id": "src_astm_a576",
+      "kind": "standard",
+      "title": "ASTM A576 — Standard Specification for Steel Bars, Carbon, Hot-Wrought, Special Quality",
+      "verification_status": "verified",
+      "url": "https://store.astm.org/a0576-17.html",
+      "notes": "Nota de la tabla de composición: cuando se requiere Si, los rangos habituales son 0.10 máx., 0.10–0.20, 0.15–0.35 o 0.20–0.40 %."
+    },
+    {
       "id": "src_voestalpine_1045",
       "kind": "web",
       "title": "AISI 1045 — Technical data: heat treatment",
@@ -514,6 +522,48 @@
       "review_status": "draft"
     },
     {
+      "id": "ev_solidus_aisi_1045",
+      "source_id": "src_callister",
+      "locator": "Diagrama Fe–Fe3C",
+      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.50 % C (interpolación lineal entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo): 1440 °C.",
+      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.50 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down): 1440 °C.",
+      "evidence_kind": "literature",
+      "evidence_level": "qualitative",
+      "method": "physical_constant_guard",
+      "material_id": "aisi_1045",
+      "value": 1440.0,
+      "unit": "°C",
+      "review_status": "draft"
+    },
+    {
+      "id": "ev_solidus_aisi_8620",
+      "source_id": "src_callister",
+      "locator": "Diagrama Fe–Fe3C",
+      "claim_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para 0.23 % C (interpolación lineal entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo): 1490 °C.",
+      "claim_en": "Melting onset estimated from the Fe–Fe3C solidus line for 0.23 % C (linear interpolation between 1538 °C and 1147 °C/2.14 % C, rounded down): 1490 °C.",
+      "evidence_kind": "literature",
+      "evidence_level": "qualitative",
+      "method": "physical_constant_guard",
+      "material_id": "aisi_8620",
+      "value": 1490.0,
+      "unit": "°C",
+      "review_status": "draft"
+    },
+    {
+      "id": "ev_solidus_astm_a48_class_35",
+      "source_id": "src_callister",
+      "locator": "Diagrama Fe–Fe3C",
+      "claim_es": "Inicio de fusión de la fundición gris: temperatura eutéctica Fe–C (1147 °C).",
+      "claim_en": "Gray iron starts melting at the Fe–C eutectic temperature (1147 °C).",
+      "evidence_kind": "literature",
+      "evidence_level": "qualitative",
+      "method": "physical_constant_guard",
+      "material_id": "astm_a48_class_35",
+      "value": 1147.0,
+      "unit": "°C",
+      "review_status": "draft"
+    },
+    {
       "id": "ev_nist_qt_tempering",
       "source_id": "src_nist_ir_8556",
       "locator": "Introducción (NIST IR 8556, 2025)",
@@ -607,6 +657,17 @@
       "locator": "Chemical Composition",
       "claim_es": "C 0.43–0.50, Mn 0.60–0.90 % en masa.",
       "claim_en": "C 0.43–0.50, Mn 0.60–0.90 wt%.",
+      "evidence_kind": "literature",
+      "evidence_level": "bounded_estimate",
+      "method": "protocol_parameter",
+      "review_status": "draft"
+    },
+    {
+      "id": "ev_a576_si",
+      "source_id": "src_astm_a576",
+      "locator": "Tabla de composición, nota sobre el silicio",
+      "claim_es": "AISI 1045 no fija el Si. Cuando se especifica, un rango habitual es 0,15–0,35 %; FERROLAB lo usa como rango supuesto para calcular las temperaturas críticas.",
+      "claim_en": "AISI 1045 does not fix Si. When specified, a common range is 0.15–0.35 %; FERROLAB uses it as an assumed range to compute the critical temperatures.",
       "evidence_kind": "literature",
       "evidence_level": "bounded_estimate",
       "method": "protocol_parameter",
@@ -1181,6 +1242,12 @@
           "min_wt_pct": 0.6,
           "max_wt_pct": 0.9,
           "evidence_id": "ev_az_1045_comp"
+        },
+        {
+          "element": "Si",
+          "min_wt_pct": 0.15,
+          "max_wt_pct": 0.35,
+          "evidence_id": "ev_a576_si"
         }
       ],
       "suggested_source_ids": [
@@ -1367,12 +1434,12 @@
       "id": "quench",
       "name_es": "Temple",
       "name_en": "Quenching",
-      "purpose_es": "Endurecer el acero: se austeniza y luego se enfría con rapidez para que la austenita se transforme en martensita.",
-      "purpose_en": "Harden steel: it is austenitized and then cooled rapidly so that austenite transforms into martensite.",
-      "prerequisites_es": "Austenitización adecuada para la composición del acero y un medio cuya severidad sea compatible con su templabilidad.",
-      "prerequisites_en": "Austenitizing suited to the steel's composition and a medium whose severity matches its hardenability.",
-      "qualitative_outcome_es": "Si el enfriamiento es lo bastante rápido para la templabilidad del acero, puede formarse martensita: dureza alta, fragilidad y tensiones residuales. Si no lo es, aparecen constituyentes difusionales (perlita, bainita). Normalmente se reviene después. La cantidad y dureza dependen de composición, tamaño de pieza y trayectoria real, que aquí no se calculan.",
-      "qualitative_outcome_en": "If cooling is fast enough for the steel's hardenability, martensite can form: high hardness, brittleness and residual stress. Otherwise diffusional constituents (pearlite, bainite) appear. It is usually tempered afterwards. Amounts and hardness depend on composition, part size and the real path, which are not calculated here.",
+      "purpose_es": "Endurecer la pieza: se austeniza y luego se enfría con rapidez para que la austenita (en la fundición, la de la matriz) se transforme en martensita.",
+      "purpose_en": "Harden the part: it is austenitized and then cooled rapidly so that austenite (in cast iron, that of the matrix) transforms into martensite.",
+      "prerequisites_es": "Austenitización adecuada para la composición del material y un medio cuya severidad sea compatible con su templabilidad.",
+      "prerequisites_en": "Austenitizing suited to the material's composition and a medium whose severity matches its hardenability.",
+      "qualitative_outcome_es": "Si el enfriamiento es lo bastante rápido para la templabilidad del material, puede formarse martensita: dureza alta, fragilidad y tensiones residuales. Si no lo es, aparecen constituyentes difusionales (perlita, bainita). Normalmente se reviene después. La cantidad y dureza dependen de composición, tamaño de pieza y trayectoria real, que aquí no se calculan.",
+      "qualitative_outcome_en": "If cooling is fast enough for the material's hardenability, martensite can form: high hardness, brittleness and residual stress. Otherwise diffusional constituents (pearlite, bainite) appear. It is usually tempered afterwards. Amounts and hardness depend on composition, part size and the real path, which are not calculated here.",
       "suggested_source_ids": [
         "src_asm_4a",
         "src_krauss",
@@ -1455,8 +1522,8 @@
       "purpose_en": "Hardening followed by a high-temperature temper (≈ 550–650 °C in steels): it seeks the best combination of strength and toughness.",
       "prerequisites_es": "Templabilidad suficiente para formar martensita en la sección y un revenido por debajo de Ac1.",
       "prerequisites_en": "Enough hardenability to form martensite across the section and a temper below Ac1.",
-      "qualitative_outcome_es": "Martensita revenida a alta temperatura (sorbita): menos dureza que el temple, mucha más tenacidad y resistencia a la fatiga. Es el tratamiento habitual de ejes, bielas y engranajes no cementados.",
-      "qualitative_outcome_en": "Martensite tempered at high temperature (sorbite): lower hardness than as-quenched, much higher toughness and fatigue strength. It is the usual treatment for shafts, connecting rods and non-carburized gears.",
+      "qualitative_outcome_es": "Martensita revenida a alta temperatura: menos dureza que el temple, mucha más tenacidad y resistencia a la fatiga. Es el tratamiento habitual de ejes, bielas y engranajes no cementados.",
+      "qualitative_outcome_en": "Martensite tempered at high temperature: lower hardness than as-quenched, much higher toughness and fatigue strength. It is the usual treatment for shafts, connecting rods and non-carburized gears.",
       "suggested_source_ids": [
         "src_krauss",
         "src_asm_4a",
@@ -5403,8 +5470,8 @@
       "validity": {
         "specimen": "probeta de referencia educativa, cilindro de 12,7 mm"
       },
-      "expected_es": "Martensita revenida (sorbita): menos dureza que el templado y mucha más tenacidad; la combinación de resistencia y tenacidad propia de ejes y piezas de maquinaria.",
-      "expected_en": "Tempered martensite (sorbite): less hardness than as-quenched and much higher toughness; the strength-toughness combination typical of shafts and machine parts.",
+      "expected_es": "Si el temple formó martensita, queda martensita revenida: menos dureza que el templado y mucha más tenacidad; la combinación de resistencia y tenacidad propia de ejes y piezas de maquinaria.",
+      "expected_en": "If the quench formed martensite, it becomes tempered martensite: less hardness than as-quenched and much higher toughness; the strength-toughness combination typical of shafts and machine parts.",
       "restrictions_es": [
         "El revenido debe quedar por debajo de Ac1 (≈ 725 °C)."
       ],
@@ -5570,8 +5637,8 @@
       "validity": {
         "specimen": "probeta de referencia educativa, cilindro de 12,7 mm"
       },
-      "expected_es": "Martensita revenida (sorbita): menos dureza que el templado y mucha más tenacidad; la combinación de resistencia y tenacidad propia de ejes y piezas de maquinaria.",
-      "expected_en": "Tempered martensite (sorbite): less hardness than as-quenched and much higher toughness; the strength-toughness combination typical of shafts and machine parts.",
+      "expected_es": "Si el temple formó martensita, queda martensita revenida: menos dureza que el templado y mucha más tenacidad; la combinación de resistencia y tenacidad propia de ejes y piezas de maquinaria.",
+      "expected_en": "If the quench formed martensite, it becomes tempered martensite: less hardness than as-quenched and much higher toughness; the strength-toughness combination typical of shafts and machine parts.",
       "restrictions_es": [
         "No se modela la capa cementada: el modelo cinético describe el núcleo con la composición base.",
         "El revenido debe quedar por debajo de Ac1."
@@ -5813,8 +5880,8 @@
           "rule_en": null,
           "start_condition_es": "El tiempo cuenta desde que el centro de la probeta alcanza la temperatura del horno (no desde que el horno la alcanza).",
           "start_condition_en": "Time counts from when the specimen center reaches the furnace temperature (not when the furnace reaches it).",
-          "purpose_es": "El carbono del grafito se disuelve en la austenita.",
-          "purpose_en": "Carbon from graphite dissolves into austenite.",
+          "purpose_es": "Mantener a temperatura deja que la matriz austenítica tome carbono del grafito hasta saturarse; las fuentes no publican cuánto tiempo hace falta, por eso FERROLAB no fija un valor.",
+          "purpose_en": "Holding at temperature lets the austenitic matrix take carbon from graphite until saturated; sources do not publish how long this takes, so FERROLAB does not set a value.",
           "duration_s": null,
           "end_temperature_c": 870,
           "end_temperature_evidence_id": "ev_cp_gray_quench",
@@ -6000,8 +6067,8 @@
           "rule_en": null,
           "start_condition_es": "El tiempo cuenta desde que el centro de la probeta alcanza la temperatura del horno (no desde que el horno la alcanza).",
           "start_condition_en": "Time counts from when the specimen center reaches the furnace temperature (not when the furnace reaches it).",
-          "purpose_es": "El carbono del grafito se disuelve en la austenita.",
-          "purpose_en": "Carbon from graphite dissolves into austenite.",
+          "purpose_es": "Mantener a temperatura deja que la matriz austenítica tome carbono del grafito hasta saturarse; las fuentes no publican cuánto tiempo hace falta, por eso FERROLAB no fija un valor.",
+          "purpose_en": "Holding at temperature lets the austenitic matrix take carbon from graphite until saturated; sources do not publish how long this takes, so FERROLAB does not set a value.",
           "ordinal": 3
         },
         {
@@ -7433,6 +7500,36 @@
       "reason_es": "Punto de fusión del hierro puro. Los aceros y fundiciones de este catálogo empiezan a fundir por debajo de él (su temperatura de sólido real no está publicada aquí), así que a esta temperatura o más no existe un tratamiento en estado sólido.",
       "reason_en": "Melting point of pure iron. The steels and cast irons in this catalog start melting below it (their actual solidus is not published here), so at or above this temperature no solid-state treatment exists.",
       "evidence_id": "ev_fe_melting_point",
+      "review_status": "draft"
+    },
+    {
+      "id": "guard_aisi_1045",
+      "applies_to_family": "steel",
+      "material_id": "aisi_1045",
+      "max_temperature_c": 1440.0,
+      "reason_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para el carbono máximo del grado; los aleantes lo bajan algo más. Por encima ya no hay tratamiento en estado sólido.",
+      "reason_en": "Melting onset estimated from the Fe–Fe3C solidus line at the grade's maximum carbon; alloying lowers it somewhat. Above it no solid-state treatment exists.",
+      "evidence_id": "ev_solidus_aisi_1045",
+      "review_status": "draft"
+    },
+    {
+      "id": "guard_aisi_8620",
+      "applies_to_family": "steel",
+      "material_id": "aisi_8620",
+      "max_temperature_c": 1490.0,
+      "reason_es": "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para el carbono máximo del grado; los aleantes lo bajan algo más. Por encima ya no hay tratamiento en estado sólido.",
+      "reason_en": "Melting onset estimated from the Fe–Fe3C solidus line at the grade's maximum carbon; alloying lowers it somewhat. Above it no solid-state treatment exists.",
+      "evidence_id": "ev_solidus_aisi_8620",
+      "review_status": "draft"
+    },
+    {
+      "id": "guard_astm_a48_class_35",
+      "applies_to_family": "gray_cast_iron",
+      "material_id": "astm_a48_class_35",
+      "max_temperature_c": 1147.0,
+      "reason_es": "La fundición gris empieza a fundir en el eutéctico Fe–C (1147 °C, diagrama Fe–Fe3C): por encima deja de ser un sólido.",
+      "reason_en": "Gray iron starts melting at the Fe–C eutectic (1147 °C, Fe–Fe3C diagram): above it, it is no longer solid.",
+      "evidence_id": "ev_solidus_astm_a48_class_35",
       "review_status": "draft"
     }
   ],

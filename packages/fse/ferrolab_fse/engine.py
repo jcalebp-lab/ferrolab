@@ -240,8 +240,10 @@ class ScientificEngine:
                 Domain(min=pair.hold_min_s, max=pair.hold_max_s, unit="s", evidence_id=pair.hold_evidence_id,
                        published=pub(pair.hold_evidence_id)))
 
-    def _physical_limit(self, family: MaterialFamily):
-        guards = [g for g in self.snapshot.physical_guards if g.applies_to_family == family]
+    def _physical_limit(self, material):
+        """El límite más bajo entre el propio del material y el de su familia (D-46)."""
+        guards = [g for g in self.snapshot.physical_guards if g.applies_to_family == material.family
+                  and g.material_id in (None, material.id)]
         return min(guards, key=lambda g: g.max_temperature_c) if guards else None
 
     @staticmethod
@@ -261,7 +263,7 @@ class ScientificEngine:
         req = ctx.req
         loc = ctx.locale
         material, treatment, ic, pair, protocol = self._resolve(req)
-        guard = self._physical_limit(material.family)
+        guard = self._physical_limit(material)
         is_steel = material.family == MaterialFamily.STEEL
 
 
@@ -270,6 +272,11 @@ class ScientificEngine:
             ctx.warn("TEMPERATURE_ABOVE_PHYSICAL_LIMIT", "blocking", "target_temperature_c", group="input",
                      temperature_c=_fmt(req.target_temperature_c), limit_c=_fmt(guard.max_temperature_c),
                      guard_review=guard.review_status.value)
+        # Revenido por encima de A1 (informe JOSU, error 9): explicar la reaustenización, no solo «fuera de rango».
+        if is_steel and treatment.id in (TreatmentId.TEMPER, TreatmentId.QUENCH_TEMPER) \
+                and (ae1 := metallurgy_practice.ae1_nominal(material.id.value)) is not None \
+                and req.target_temperature_c >= ae1:
+            ctx.warn("MODEL_TEMPER_ABOVE_AE1", "limitation", "target_temperature_c", group="input")
         if req.hold_time_min > self.snapshot.interface.hold_ui_max_min:
             ctx.warn("HOLD_OUTSIDE_PROTOCOL_RANGE", "blocking", "hold_time_min", group="input",
                      min_min="0", max_min=_fmt(self.snapshot.interface.hold_ui_max_min))
@@ -596,7 +603,9 @@ class ScientificEngine:
                     level = "B"
                 if k.quantitative:
                     ctx.warn("NO_QUANTITATIVE_EVIDENCE", "limitation", group="evidence")
-            elif n_facts == len(QuantityCode):
+            elif n_facts + (1 if practice is not None and not facts.get("mechanical_properties")
+                            and ME.untempered_martensite(practice) else 0) == len(QuantityCode):
+                # La resistencia de la martensita sin revenir no se estima por diseño: no deja el resultado «parcial».
                 status = SimulationStatus.COMPLETED
             else:
                 status = SimulationStatus.PARTIAL_RESULT
@@ -618,7 +627,8 @@ class ScientificEngine:
             if treatment.id in (TreatmentId.TEMPER, TreatmentId.QUENCH_TEMPER) and not facts.get("phase_fractions"):
                 why_q[QuantityCode.PHASE_FRACTIONS] = "WHY_TEMPER_PHASES_LOW"
             if facts.get("hardness") is not None and not facts.get("mechanical_properties"):
-                why_q[QuantityCode.MECHANICAL_PROPERTIES] = "WHY_STRENGTH_HV_RANGE"
+                why_q[QuantityCode.MECHANICAL_PROPERTIES] = (
+                    "WHY_STRENGTH_UNTEMPERED" if ME.untempered_martensite(practice) else "WHY_STRENGTH_HV_RANGE")
         results = Results(**facts)
         result_status = {
             q: self._quantity_status(q, facts.get(q.value), status, loc, why_q[q]) for q in QuantityCode
@@ -927,7 +937,7 @@ class ScientificEngine:
         for mv in snap.model_versions:
             if f"{mv.id}@{mv.version}" in used_models and mv.source_id:
                 add(mv.source_id, "supports_value")
-        guard = self._physical_limit(material.family)
+        guard = self._physical_limit(material)
         if guard is not None:
             ev = snap.evidence_by_id(guard.evidence_id)
             if ev:

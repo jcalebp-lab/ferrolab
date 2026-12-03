@@ -368,6 +368,7 @@ class PhysicalGuard(_Frozen):
 
     id: str
     applies_to_family: MaterialFamily
+    material_id: MaterialId | None = None  # límite propio del material (D-46); None = toda la familia
     max_temperature_c: float
     reason_es: str
     reason_en: str

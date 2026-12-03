@@ -241,7 +241,8 @@ def test_no_review_or_empirical_notices_and_complete_reference_results(seed_snap
                 assert not any(b in txt.lower() for b in BANNED), (pr.id, txt)
             assert all(s.reason_code != "NO_QUANTITATIVE_EVIDENCE" for s in r.result_status.values())
             if pr.is_reference and m != MaterialId.ASTM_A48_CLASS_35:
-                missing = [q for q, v in r.results.model_dump().items() if not v]
+                missing = [q for q, v in r.results.model_dump().items() if not v
+                           and r.result_status[q].reason_code != "WHY_STRENGTH_UNTEMPERED"]
                 assert not missing, (pr.id, missing)
 
 

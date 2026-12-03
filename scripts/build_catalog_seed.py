@@ -88,6 +88,28 @@ EVIDENCE = [
     }
 ]
 
+# Límites de fusión por material (D-46). Solo bloquean. Datos del diagrama Fe–Fe3C (Callister): fusión del Fe puro
+# 1538 °C, eutéctico 1147 °C con 2,14 % C en la austenita. Aceros: línea de sólido estimada por interpolación lineal
+# entre esos dos puntos con el C MÁXIMO del grado, redondeada hacia abajo a 10 °C (los aleantes la bajan algo más).
+# Fundición gris: empieza a fundir en el eutéctico (1147 °C).
+def _solidus_steel(c_max: float) -> float:
+    return float(int((1538.0 - (1538.0 - 1147.0) / 2.14 * c_max) // 10 * 10))
+
+
+MATERIAL_LIMITS = {"aisi_1045": ("steel", 0.50), "aisi_8620": ("steel", 0.23), "astm_a48_class_35": ("gray_cast_iron", None)}
+for _mid, (_fam, _cmax) in MATERIAL_LIMITS.items():
+    _val = 1147.0 if _cmax is None else _solidus_steel(_cmax)
+    EVIDENCE.append({
+        "id": f"ev_solidus_{_mid}", "source_id": "src_callister", "locator": "Diagrama Fe–Fe3C",
+        "claim_es": ("Inicio de fusión de la fundición gris: temperatura eutéctica Fe–C (1147 °C)." if _cmax is None else
+                     f"Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para {_cmax:.2f} % C "
+                     f"(interpolación lineal entre 1538 °C y 1147 °C/2,14 % C, redondeada hacia abajo): {_val:.0f} °C."),
+        "claim_en": ("Gray iron starts melting at the Fe–C eutectic temperature (1147 °C)." if _cmax is None else
+                     f"Melting onset estimated from the Fe–Fe3C solidus line for {_cmax:.2f} % C (linear interpolation "
+                     f"between 1538 °C and 1147 °C/2.14 % C, rounded down): {_val:.0f} °C."),
+        "evidence_kind": "literature", "evidence_level": "qualitative", "method": "physical_constant_guard",
+        "material_id": _mid, "value": _val, "unit": "°C", "review_status": "draft"})
+
 GUARD_REASON_ES = (
     "Punto de fusión del hierro puro. Los aceros y fundiciones de este catálogo empiezan a fundir por debajo "
     "de él (su temperatura de sólido real no está publicada aquí), así que a esta temperatura o más no existe "
@@ -101,6 +123,19 @@ GUARDS = [
     {"id": f"guard_{fam}", "applies_to_family": fam, "max_temperature_c": 1538.0, "reason_es": GUARD_REASON_ES,
      "reason_en": GUARD_REASON_EN, "evidence_id": "ev_fe_melting_point", "review_status": "draft"}
     for fam in ("steel", "gray_cast_iron")
+] + [
+    {"id": f"guard_{_mid}", "applies_to_family": _fam, "material_id": _mid,
+     "max_temperature_c": next(e["value"] for e in EVIDENCE if e["id"] == f"ev_solidus_{_mid}"),
+     "reason_es": ("La fundición gris empieza a fundir en el eutéctico Fe–C (1147 °C, diagrama Fe–Fe3C): por encima "
+                   "deja de ser un sólido." if _cmax is None else
+                   "Inicio de fusión estimado con la línea de sólido del diagrama Fe–Fe3C para el carbono máximo del "
+                   "grado; los aleantes lo bajan algo más. Por encima ya no hay tratamiento en estado sólido."),
+     "reason_en": ("Gray iron starts melting at the Fe–C eutectic (1147 °C, Fe–Fe3C diagram): above it, it is no "
+                   "longer solid." if _cmax is None else
+                   "Melting onset estimated from the Fe–Fe3C solidus line at the grade's maximum carbon; alloying lowers "
+                   "it somewhat. Above it no solid-state treatment exists."),
+     "evidence_id": f"ev_solidus_{_mid}", "review_status": "draft"}
+    for _mid, (_fam, _cmax) in MATERIAL_LIMITS.items()
 ]
 
 MATERIALS = [
@@ -269,18 +304,18 @@ OUTLINES = {
 TREATMENTS = [
     {
         "id": "quench", "name_es": "Temple", "name_en": "Quenching",
-        "purpose_es": "Endurecer el acero: se austeniza y luego se enfría con rapidez para que la austenita se transforme en martensita.",
-        "purpose_en": "Harden steel: it is austenitized and then cooled rapidly so that austenite transforms into martensite.",
-        "prerequisites_es": "Austenitización adecuada para la composición del acero y un medio cuya severidad sea compatible con su templabilidad.",
-        "prerequisites_en": "Austenitizing suited to the steel's composition and a medium whose severity matches its hardenability.",
+        "purpose_es": "Endurecer la pieza: se austeniza y luego se enfría con rapidez para que la austenita (en la fundición, la de la matriz) se transforme en martensita.",
+        "purpose_en": "Harden the part: it is austenitized and then cooled rapidly so that austenite (in cast iron, that of the matrix) transforms into martensite.",
+        "prerequisites_es": "Austenitización adecuada para la composición del material y un medio cuya severidad sea compatible con su templabilidad.",
+        "prerequisites_en": "Austenitizing suited to the material's composition and a medium whose severity matches its hardenability.",
         "qualitative_outcome_es": (
-            "Si el enfriamiento es lo bastante rápido para la templabilidad del acero, puede formarse martensita: "
+            "Si el enfriamiento es lo bastante rápido para la templabilidad del material, puede formarse martensita: "
             "dureza alta, fragilidad y tensiones residuales. Si no lo es, aparecen constituyentes difusionales "
             "(perlita, bainita). Normalmente se reviene después. La cantidad y dureza dependen de composición, "
             "tamaño de pieza y trayectoria real, que aquí no se calculan."
         ),
         "qualitative_outcome_en": (
-            "If cooling is fast enough for the steel's hardenability, martensite can form: high hardness, "
+            "If cooling is fast enough for the material's hardenability, martensite can form: high hardness, "
             "brittleness and residual stress. Otherwise diffusional constituents (pearlite, bainite) appear. It is "
             "usually tempered afterwards. Amounts and hardness depend on composition, part size and the real "
             "path, which are not calculated here."
@@ -378,11 +413,11 @@ TREATMENTS = [
         "prerequisites_es": "Templabilidad suficiente para formar martensita en la sección y un revenido por debajo de Ac1.",
         "prerequisites_en": "Enough hardenability to form martensite across the section and a temper below Ac1.",
         "qualitative_outcome_es": (
-            "Martensita revenida a alta temperatura (sorbita): menos dureza que el temple, mucha más tenacidad y "
+            "Martensita revenida a alta temperatura: menos dureza que el temple, mucha más tenacidad y "
             "resistencia a la fatiga. Es el tratamiento habitual de ejes, bielas y engranajes no cementados."
         ),
         "qualitative_outcome_en": (
-            "Martensite tempered at high temperature (sorbite): lower hardness than as-quenched, much higher "
+            "Martensite tempered at high temperature: lower hardness than as-quenched, much higher "
             "toughness and fatigue strength. It is the usual treatment for shafts, connecting rods and "
             "non-carburized gears."
         ),

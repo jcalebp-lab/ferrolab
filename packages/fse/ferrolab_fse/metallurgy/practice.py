@@ -18,13 +18,14 @@ from .data import (
     ASSUMPTIONS,
     C_CEMENTITE,
     COMPOSITION_RANGES,
+    GROSSMANN_H,
     GROSSMANN_H_RANGE,
     KANG_LEE_HOLD_RANGE_S,
     KANG_LEE_T_RANGE_C,
 )
 from .hardness import mixture_hv, tempered_mixture_hv
 
-MODEL_VERSION = "ferrolab_metallurgy@1.1.0"
+MODEL_VERSION = "ferrolab_metallurgy@1.2.0"
 MODEL_SOURCES = ("src_li_1998", "src_collins_2023", "src_km_1959", "src_maynier_1978", "src_andrews_1965",
                  "src_grange_1961", "src_grossmann", "src_kang_lee_2014")
 
@@ -66,6 +67,12 @@ class Practice:
     notes: list[str] = field(default_factory=list)  # códigos de aviso del modelo
     prior: dict | None = None  # estado de partida (revenido)
     grain: dict | None = None  # tamaño de grano (Lee & Lee 2008, ASTM E112, Hodgson & Gibbs 1992)
+
+
+def ae1_nominal(material_id: str) -> float | None:
+    """Ae1 (Grange, vía Li) de la composición nominal; None si el material no tiene composición."""
+    comps = compositions(material_id)
+    return None if comps is None else kin.li_temps(comps["nominal"]).ae1
 
 
 def _austenitize(c: dict[str, float], t_max: float) -> tuple[float, float]:
@@ -179,13 +186,13 @@ def simulate_steps(material_id: str, treatment_id: str, steps: list[Step], *, mo
     t_max = max(t for _, t in run_.center[: i0 + 1])
     if not model:
         if diagrams:
-            p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0])
+            p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0], isothermal=bath is not None)
         return p
     fa, ca = _austenitize(c, t_max)
     p.austenite_fraction = fa
     tm = kin.li_temps(c)
     if fa <= 0:
-        p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0])
+        p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0], isothermal=bath is not None)
         p.notes.append("MODEL_NO_AUSTENITIZATION")
         return p
     if fa < 1:
@@ -202,7 +209,7 @@ def simulate_steps(material_id: str, treatment_id: str, steps: list[Step], *, mo
                 p.notes.append("MODEL_GRAIN_EXTRAPOLATED")
     else:
         p.notes.append("MODEL_GRAIN_INTERCRITICAL")
-    p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0], g)  # una sola vez, con el grano ya calculado
+    p.diagrams = _diagrams(c, t_max, path_c, run_.center[i0][0], g, isothermal=bath is not None)  # una sola vez, con el grano ya calculado
     micro, st = _decompose(path_c, c, fa, ca, g)
     p.fractions = micro
     p.phases = _phases(micro, c, st.carbon_austenite)
@@ -239,17 +246,20 @@ def simulate_steps(material_id: str, treatment_id: str, steps: list[Step], *, mo
         if vr is not None:
             hvs.append(mixture_hv(mk, ck, vr * 3600))
     qm = next((s.medium for s in steps if s.kind == "quench"), None)
-    if qm in GROSSMANN_H_RANGE:  # banda por severidad del aceite (sin agitar → agitado)
-        r2 = Runner(ASSUMPTIONS["ambient_c"])
-        j0, _ = _execute(r2, steps, severity_h=GROSSMANN_H_RANGE[qm][1])
-        path2 = r2.center[j0:]
-        m2, _ = _decompose(path2, c, fa, ca, g)
-        for k, v in m2.items():
-            ranges[k][0] = min(ranges[k][0], v)
-            ranges[k][1] = max(ranges[k][1], v)
-        v2 = rate_at(path2, 700.0)
-        if v2 is not None:
-            hvs.append(mixture_hv(m2, c, v2 * 3600))
+    if qm in GROSSMANN_H_RANGE:  # banda por severidad del medio (agitación mínima → máxima publicada)
+        for sev in GROSSMANN_H_RANGE[qm]:
+            if sev == GROSSMANN_H[qm]:
+                continue
+            r2 = Runner(ASSUMPTIONS["ambient_c"])
+            j0, _ = _execute(r2, steps, severity_h=sev)
+            path2 = r2.center[j0:]
+            m2, _ = _decompose(path2, c, fa, ca, g)
+            for k, v in m2.items():
+                ranges[k][0] = min(ranges[k][0], v)
+                ranges[k][1] = max(ranges[k][1], v)
+            v2 = rate_at(path2, 700.0)
+            if v2 is not None:
+                hvs.append(mixture_hv(m2, c, v2 * 3600))
         p.notes.append("MODEL_MEDIUM_SEVERITY_RANGE")
     p.fractions_range = {k: (a, b) for k, (a, b) in ranges.items()}
     if hvs:
@@ -340,12 +350,14 @@ def _cached_diagrams(comp: tuple[tuple[str, float], ...], grain: float, t_start:
     return kin.ttt_diagram(c, grain), kin.cct_diagram(c, grain, t_start)
 
 
-def _diagrams(c, t_max, path_c, t_cool0, g=None) -> list[dict]:
+def _diagrams(c, t_max, path_c, t_cool0, g=None, *, isothermal: bool = False) -> list[dict]:
+    """El TTT describe mantenimientos isotérmicos: la trayectoria solo se dibuja en él si el ciclo tiene un baño
+    isotérmico (austemplado, martemplado). Un enfriamiento continuo va solo sobre el CCT (informe JOSU, error 7)."""
     grain = ASSUMPTIONS["astm_grain_size"] if g is None else g
     user = [[round(max(t - t_cool0, 0.01), 3), round(temp, 1)] for t, temp in thin(path_c, 300)]
     ttt0, cct0 = _cached_diagrams(tuple(sorted(c.items())), grain, max(t_max, kin.li_temps(c).ae3 + 10))
     ttt, cct = copy.deepcopy(ttt0), copy.deepcopy(cct0)
-    ttt["user_path"] = user
+    ttt["user_path"] = user if isothermal else []
     ttt["astm_grain_size"] = round(grain, 1)
     cct["user_path"] = user
     cct["astm_grain_size"] = round(grain, 1)

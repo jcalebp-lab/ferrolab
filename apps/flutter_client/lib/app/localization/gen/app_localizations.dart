@@ -1853,7 +1853,7 @@ abstract class AppLocalizations {
   /// No description provided for @diagTttNote.
   ///
   /// In es, this message translates to:
-  /// **'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Tu curva muestra el enfriamiento real del centro de la probeta.'**
+  /// **'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Solo vale para mantenimientos isotérmicos: un enfriamiento continuo se lee en el CCT, por eso aquí tu curva solo aparece si el ciclo tiene un baño isotérmico. Nota del modelo (Li 1998): en aceros de ~0,45 % C su curva de inicio de ferrita puede quedar a la derecha de la de perlita; es un límite del modelo publicado, no un error de dibujo. En los diagramas medidos de aceros hipoeutectoides la ferrita proeutectoide suele empezar antes.'**
   String get diagTttNote;
 
   /// No description provided for @diagCctNote.
@@ -3169,6 +3169,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ms = {ms} °C (Andrews). Las otras opciones son líneas distintas del diagrama: Bs = {bs} °C (inicio de bainita) y Ae1 = {ae1} °C (eutectoide).'**
   String learnTttAMs(String ms, String bs, String ae1);
+
+  /// No description provided for @modelCriticalNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Temperaturas de equilibrio que usa el modelo (Grange 1961). Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.'**
+  String get modelCriticalNote;
+
+  /// No description provided for @resultsComputedLead.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que calculó el modelo (centro de la probeta de referencia):'**
+  String get resultsComputedLead;
+
+  /// No description provided for @resultsProtocolSays.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que indica la fuente del protocolo (en sus propias condiciones)'**
+  String get resultsProtocolSays;
+
+  /// No description provided for @resultsComputedHardness.
+  ///
+  /// In es, this message translates to:
+  /// **'Dureza ≈ {center}'**
+  String resultsComputedHardness(Object center);
+
+  /// No description provided for @resultsComputedHardness2.
+  ///
+  /// In es, this message translates to:
+  /// **'Dureza ≈ {center} en el centro y ≈ {surface} en la superficie'**
+  String resultsComputedHardness2(Object center, Object surface);
+
+  /// No description provided for @factSources.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuentes'**
+  String get factSources;
 }
 
 class _AppLocalizationsDelegate

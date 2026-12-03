@@ -139,9 +139,20 @@ class _ChartPainter extends CustomPainter {
         _text(canvas, useMin ? '${(ts / 60).toStringAsFixed(ts < 600 ? 1 : 0)} min' : '${ts.round()} s',
             Offset(x(ts), plot.bottom + 14), align: TextAlign.center);
       }
-      final path = Path()..moveTo(x(segs.first.physStart!), y(segs.first.tempStart!));
-      for (final s in segs) {
-        path.lineTo(x(s.physEnd!), y(s.tempEnd!));
+      // La curva sigue TODOS los puntos del historial del FSE (calentamiento y enfriamiento exponenciales), no
+      // rectas entre etapas: así el punto animado cae siempre sobre la línea (informe JOSU, error 10).
+      final pts = playback.points;
+      final path = Path();
+      if (pts.length >= 2) {
+        path.moveTo(x(pts.first.tS), y(pts.first.temperatureC));
+        for (final p in pts.skip(1)) {
+          path.lineTo(x(p.tS), y(p.temperatureC));
+        }
+      } else {
+        path.moveTo(x(segs.first.physStart!), y(segs.first.tempStart!));
+        for (final s in segs) {
+          path.lineTo(x(s.physEnd!), y(s.tempEnd!));
+        }
       }
       canvas.drawPath(path, line);
       if (cursor != null) {

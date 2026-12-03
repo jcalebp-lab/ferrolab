@@ -45,8 +45,9 @@ MODEL_SOURCE_CATALOG: dict[str, dict[str, Any]] = {
                           "kind": "journal_article"},
     "src_grange_1961": {"title": "Estimating critical ranges in heat treatment of steels", "authors": "R. A. Grange",
                         "year": 1961, "doi": None, "url": None, "kind": "journal_article"},
-    "src_grossmann": {"title": "Heat treatment — quench severity (Grossmann H)", "authors": "NPTEL", "year": None,
-                      "doi": None, "url": "https://nptel.ac.in/", "kind": "course"},
+    "src_grossmann": {"title": "Grossmann quenching intensity factor H (Metals Handbook, 8th ed., vol. 2, p. 18)",
+                      "authors": "American Society for Metals", "year": 1964, "doi": None,
+                      "url": "https://steeldata.info/hard/demo/help/grossman.html", "kind": "handbook"},
     "src_azom_1045": {"title": "AISI 1045 Medium Carbon Steel", "authors": "AZoM", "year": 2024, "doi": None,
                       "url": "https://www.azom.com/article.aspx?ArticleID=6130", "kind": "web"},
     "src_compraco_1045": {"title": "SAE/AISI 1045 — heat treatment", "authors": "Compraco", "year": None,
@@ -225,8 +226,18 @@ def grain_fact(p: P.Practice, dataset_version: str) -> ResultFact | None:
                       "intercept_assumption": "model_d_as_mean_lineal_intercept"}, unc)
 
 
+# Informe JOSU (error 8): la correlación dureza→resistencia supone rotura dúctil; la martensita sin revenir es frágil.
+UNTEMPERED_TREATMENTS = ("quench", "martemper")
+UNTEMPERED_MARTENSITE_MIN = 0.10
+
+
+def untempered_martensite(p: P.Practice) -> bool:
+    return p.treatment_id in UNTEMPERED_TREATMENTS and (p.fractions or {}).get("martensite", 0.0) >= \
+        UNTEMPERED_MARTENSITE_MIN
+
+
 def mechanical_facts(p: P.Practice, dataset_version: str) -> dict[str, ResultFact] | None:
-    if p.hardness_hv is None:
+    if p.hardness_hv is None or untempered_martensite(p):
         return None
     lo, hi = p.hardness_range or (p.hardness_hv, p.hardness_hv)
     out = {}

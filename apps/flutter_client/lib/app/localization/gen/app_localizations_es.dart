@@ -951,7 +951,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diagTttNote =>
-      'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Tu curva muestra el enfriamiento real del centro de la probeta.';
+      'TTT: tiempo para empezar (1 %) y terminar (99 %) cada transformación si la temperatura se mantiene constante. Solo vale para mantenimientos isotérmicos: un enfriamiento continuo se lee en el CCT, por eso aquí tu curva solo aparece si el ciclo tiene un baño isotérmico. Nota del modelo (Li 1998): en aceros de ~0,45 % C su curva de inicio de ferrita puede quedar a la derecha de la de perlita; es un límite del modelo publicado, no un error de dibujo. En los diagramas medidos de aceros hipoeutectoides la ferrita proeutectoide suele empezar antes.';
 
   @override
   String get diagCctNote =>
@@ -1737,4 +1737,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String learnTttAMs(String ms, String bs, String ae1) {
     return 'Ms = $ms °C (Andrews). Las otras opciones son líneas distintas del diagrama: Bs = $bs °C (inicio de bainita) y Ae1 = $ae1 °C (eutectoide).';
   }
+
+  @override
+  String get modelCriticalNote =>
+      'Temperaturas de equilibrio que usa el modelo (Grange 1961). Al calentar a velocidad real, la austenita empieza y termina de formarse algo más arriba (Ac1, Ac3), tanto más cuanto más rápido se calienta.';
+
+  @override
+  String get resultsComputedLead =>
+      'Lo que calculó el modelo (centro de la probeta de referencia):';
+
+  @override
+  String get resultsProtocolSays =>
+      'Lo que indica la fuente del protocolo (en sus propias condiciones)';
+
+  @override
+  String resultsComputedHardness(Object center) {
+    return 'Dureza ≈ $center';
+  }
+
+  @override
+  String resultsComputedHardness2(Object center, Object surface) {
+    return 'Dureza ≈ $center en el centro y ≈ $surface en la superficie';
+  }
+
+  @override
+  String get factSources => 'Fuentes';
 }

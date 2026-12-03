@@ -24,6 +24,10 @@ def _src(id, kind, title, *, verified: bool, **kw):
 
 
 SOURCES = [
+    _src("src_astm_a576", "standard", "ASTM A576 — Standard Specification for Steel Bars, Carbon, Hot-Wrought, Special Quality",
+         verified=True, url="https://store.astm.org/a0576-17.html",
+         notes="Nota de la tabla de composición: cuando se requiere Si, los rangos habituales son 0.10 máx., 0.10–0.20, "
+               "0.15–0.35 o 0.20–0.40 %."),
     _src("src_voestalpine_1045", "web", "AISI 1045 — Technical data: heat treatment", verified=True,
          authors="voestalpine High Performance Metals (Australia)",
          url="https://www.voestalpine.com/highperformancemetals/australia/en-au/products/aisi-1045/",
@@ -124,6 +128,11 @@ EVIDENCE = [
     # AZoM 1045
     _ev("ev_az_1045_comp", "src_azom_1045", "Chemical Composition", "C 0.43–0.50, Mn 0.60–0.90 % en masa.",
         "C 0.43–0.50, Mn 0.60–0.90 wt%."),
+    _ev("ev_a576_si", "src_astm_a576", "Tabla de composición, nota sobre el silicio",
+        "AISI 1045 no fija el Si. Cuando se especifica, un rango habitual es 0,15–0,35 %; FERROLAB lo usa como rango "
+        "supuesto para calcular las temperaturas críticas.",
+        "AISI 1045 does not fix Si. When specified, a common range is 0.15–0.35 %; FERROLAB uses it as an assumed "
+        "range to compute the critical temperatures."),
     _ev("ev_az_1045_harden", "src_azom_1045", "Heat Treatment: Hardening",
         "Calentar a 820–850 °C, mantener hasta temperatura uniforme y 10–15 min por cada 25 mm; temple en agua o salmuera.",
         "Heat to 820–850 °C, hold until uniform, soak 10–15 min per 25 mm; quench in water or brine."),
@@ -399,9 +408,15 @@ QT_RULE = ("Bonificado = temple + revenido ALTO. FERROLAB toma la parte alta del
            "(550–650 °C): away from the 300–400 °C zone where tempering gives low toughness, and around the ~600 °C that "
            "gives high Charpy energy (NIST IR 8556, 2025); industrial quench and temper of 1045 has been evaluated at 630 °C "
            "(Mazuera and Ortiz, 2011).")
-QT_EXPECTED = ("Martensita revenida (sorbita): menos dureza que el templado y mucha más tenacidad; la combinación de "
+# Fundición gris: las fuentes no publican el tiempo de sostenimiento (GRAY_TIME_PENDING), así que no se afirma que el
+# carbono «se disuelve» como si ocurriera con 0 min (informe JOSU, error 9).
+GRAY_SOAK_PURPOSE = ("Mantener a temperatura deja que la matriz austenítica tome carbono del grafito hasta saturarse; "
+                     "las fuentes no publican cuánto tiempo hace falta, por eso FERROLAB no fija un valor.",
+                     "Holding at temperature lets the austenitic matrix take carbon from graphite until saturated; "
+                     "sources do not publish how long this takes, so FERROLAB does not set a value.")
+QT_EXPECTED = ("Si el temple formó martensita, queda martensita revenida: menos dureza que el templado y mucha más tenacidad; la combinación de "
                "resistencia y tenacidad propia de ejes y piezas de maquinaria.",
-               "Tempered martensite (sorbite): less hardness than as-quenched and much higher toughness; the strength-"
+               "If the quench formed martensite, it becomes tempered martensite: less hardness than as-quenched and much higher toughness; the strength-"
                "toughness combination typical of shafts and machine parts.")
 
 
@@ -862,8 +877,7 @@ PROTOCOLS = [
            aust_heat_fixed((850, 900, 870), "ev_cp_gray_quench",
                            purpose=("La matriz se austeniza; el grafito no cambia de forma.",
                                     "The matrix austenitizes; graphite keeps its shape.")),
-           aust_soak_fixed(None, None, None, purpose=("El carbono del grafito se disuelve en la austenita.",
-                                                     "Carbon from graphite dissolves into austenite."),
+           aust_soak_fixed(None, None, None, purpose=GRAY_SOAK_PURPOSE,
                            t=870, t_ev="ev_cp_gray_quench"),
            transfer(), quench("oil", "ev_cp_gray_quench"),
            temper_heat((None, 550, None), "ev_cp_gray_temper"),
@@ -889,7 +903,7 @@ PROTOCOLS = [
                                                 "Slow heating to ~650 °C to avoid cracking.")),
            heat(t=(850, 900, 870), ev="ev_cp_gray_quench",
                 purpose=("La matriz se austeniza; el grafito no cambia de forma.", "The matrix austenitizes; graphite keeps its shape.")),
-           soak(purpose=("El carbono del grafito se disuelve en la austenita.", "Carbon from graphite dissolves into austenite.")),
+           soak(purpose=GRAY_SOAK_PURPOSE),
            transfer(), quench("oil", "ev_cp_gray_quench")],
           sources=["src_totalmateria_gray_2", "src_compraco_gray"], status="source_verified", reference=True,
           medium=("Aceite", "Oil"), default_ic="ic_a48c35_as_cast_unspecified",
@@ -1093,7 +1107,8 @@ for _p in PAIRS:
 # ------------------------------------------------------------------------------------------- materiales
 COMPOSITIONS = {
     "aisi_1045": [{"element": "C", "min_wt_pct": 0.43, "max_wt_pct": 0.50, "evidence_id": "ev_az_1045_comp"},
-                  {"element": "Mn", "min_wt_pct": 0.60, "max_wt_pct": 0.90, "evidence_id": "ev_az_1045_comp"}],
+                  {"element": "Mn", "min_wt_pct": 0.60, "max_wt_pct": 0.90, "evidence_id": "ev_az_1045_comp"},
+                  {"element": "Si", "min_wt_pct": 0.15, "max_wt_pct": 0.35, "evidence_id": "ev_a576_si"}],
     "aisi_8620": [{"element": e, "min_wt_pct": a, "max_wt_pct": b, "evidence_id": "ev_vg_8620_comp"}
                   for e, a, b in (("C", .18, .23), ("Mn", .70, .90), ("Si", .15, .35), ("Cr", .40, .60), ("Ni", .40, .70),
                                   ("Mo", .15, .25))],

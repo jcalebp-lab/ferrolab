@@ -10,12 +10,10 @@ from __future__ import annotations
 MESSAGES: dict[str, tuple[str, str]] = {
     # --- bloqueantes -------------------------------------------------------
     "TEMPERATURE_ABOVE_PHYSICAL_LIMIT": (
-        "La temperatura elegida ({temperature_c} °C) alcanza o supera el límite físico registrado "
-        "para esta familia de materiales ({limit_c} °C): el material ya no sería un sólido y un "
-        "tratamiento térmico no tiene sentido.",
-        "The selected temperature ({temperature_c} °C) reaches or exceeds the recorded physical "
-        "limit for this material family ({limit_c} °C): the material would no longer be solid, so a "
-        "heat treatment makes no sense.",
+        "La temperatura elegida ({temperature_c} °C) alcanza o supera el inicio de fusión de este "
+        "material ({limit_c} °C): empezaría a fundirse y un tratamiento térmico no tiene sentido.",
+        "The selected temperature ({temperature_c} °C) reaches or exceeds this material's melting "
+        "onset ({limit_c} °C): it would start to melt, so a heat treatment makes no sense.",
     ),
     "TEMPERATURE_OUTSIDE_PROTOCOL_RANGE": (
         "La temperatura excede el rango documentado para este protocolo ({min_c}–{max_c} °C).",
@@ -185,14 +183,22 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "protocol.",
     ),
     "WHY_INTERCRITICAL": (
-        "Austenización incompleta (intercrítica): el tamaño de grano no se estima. Sube la temperatura por encima de Ac3.",
-        "Incomplete (intercritical) austenitization: grain size is not estimated. Raise the temperature above Ac3.",
+        "Austenización incompleta (intercrítica): el tamaño de grano no se estima. Sube la temperatura por encima de A3.",
+        "Incomplete (intercritical) austenitization: grain size is not estimated. Raise the temperature above A3.",
     ),
     "WHY_TEMPER_PHASES_LOW": (
         "Por debajo de 350 °C el carbono del revenido forma carburos de transición, no cementita: la regla de la palanca "
         "Fe–Fe₃C no aplica y no se dan fracciones de fases. Los constituyentes sí se muestran.",
         "Below 350 °C tempering carbon forms transition carbides, not cementite: the Fe–Fe₃C lever rule does not apply "
         "and phase fractions are not given. Constituents are shown.",
+    ),
+    "WHY_STRENGTH_UNTEMPERED": (
+        "No se estima: la pieza tiene martensita sin revenir, que es frágil. La correlación dureza → resistencia "
+        "(Pavlina y Van Tyne) supone un acero que se deforma antes de romperse, y aquí rompería antes de fluir. "
+        "Para obtener una resistencia útil hay que revenirla (o usar «Temple y revenido»).",
+        "Not estimated: the part contains untempered martensite, which is brittle. The hardness → strength "
+        "correlation (Pavlina and Van Tyne) assumes a steel that deforms before breaking; this one would fracture "
+        "before yielding. Temper it (or use «Quench and temper») to get a usable strength.",
     ),
     "WHY_STRENGTH_HV_RANGE": (
         "La dureza calculada queda fuera del rango de la correlación de Pavlina y Van Tyne (129–632 HV para fluencia y "
@@ -233,8 +239,12 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "The temperature is far above Ae3: risk of grain growth and decarburization (not modeled).",
     ),
     "MODEL_TEMPER_ABOVE_AE1": (
-        "Un revenido por encima de Ae1 vuelve a formar austenita: ya no es un revenido.",
-        "Tempering above Ae1 re-forms austenite: it is no longer tempering.",
+        "Esta temperatura supera A1 (Ae1 del acero, ver «Temperaturas críticas»): la pieza se vuelve a austenizar "
+        "en parte, y esa austenita nueva forma al enfriar ferrita, perlita o martensita fresca sin revenir. Ya no es "
+        "un revenido: para revenir hay que quedarse por debajo de A1.",
+        "This temperature is above A1 (the steel's Ae1, see «Critical temperatures»): the part partly re-austenitizes, "
+        "and that new austenite forms ferrite, pearlite or fresh untempered martensite on cooling. It is no longer "
+        "tempering: to temper, stay below A1.",
     ),
     "MODEL_TEMPER_HARDNESS_NOT_MODELED": (
         "Se muestra el estado templado de partida calculado. La dureza tras el revenido no se estima: FERROLAB "
@@ -244,11 +254,12 @@ MESSAGES: dict[str, tuple[str, str]] = {
     ),
     "MODEL_TEMPER_KANG_LEE": (
         "Dureza tras el revenido estimada con el parámetro de revenido dependiente de la composición de "
-        "Kang y Lee (2014), aplicado a la martensita del estado templado calculado. La bainita no se endurece "
-        "y la ferrita-perlita no cambia (supuestos).",
+        "Kang y Lee (2014), aplicado a la martensita del estado templado calculado. La bainita no supera su dureza "
+        "de temple (se ablanda como mucho hasta la de la martensita revenida) y la ferrita-perlita no cambia (supuestos).",
         "Hardness after tempering estimated with the composition-dependent tempering parameter of Kang and Lee "
-        "(2014), applied to the martensite of the computed as-quenched state. Bainite does not harden and "
-        "ferrite-pearlite does not change (assumptions).",
+        "(2014), applied to the martensite of the computed as-quenched state. Bainite does not exceed its "
+        "as-quenched hardness (it softens at most to that of tempered martensite) and ferrite-pearlite does not change "
+        "(assumptions).",
     ),
     "MODEL_TEMPER_ASSUMED_PRIOR_QUENCH": (
         "Para estimar el revenido, el modelo SUPONE que la pieza se templó antes con la práctica recomendada "
@@ -265,8 +276,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
         "(145–716 °C; 30 s – 40 days): hardness is not estimated.",
     ),
     "MODEL_MEDIUM_SEVERITY_RANGE": (
-        "La banda de incertidumbre incluye el rango de severidad del aceite (Grossmann H 0.25–1.0).",
-        "The uncertainty band includes the oil severity range (Grossmann H 0.25–1.0).",
+        "La banda de incertidumbre incluye el rango publicado de severidad del medio según su agitación "
+        "(Grossmann H: agua 1,0 quieta – 4,0 violenta, valor central 2,0 con agitación fuerte; aceite 0,25–1,0).",
+        "The uncertainty band includes the published severity range of the medium by agitation (Grossmann H: "
+        "water 1.0 still – 4.0 violent, central value 2.0 with strong agitation; oil 0.25–1.0).",
     ),
     "CAST_IRON_ILLUSTRATION_ONLY": (
         "Fundición gris: no hay modelo cinético validado; la microestructura se muestra como ilustración cualitativa.",

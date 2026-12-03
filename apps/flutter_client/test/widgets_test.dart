@@ -63,4 +63,21 @@ void main() {
     expect(find.text('Validado'), findsOneWidget);
     expect(find.textContaining('src_test'), findsOneWidget);
   });
+
+  test('porcentajes redondeados suman 100 (resto mayor) y sin falsa precisión', () {
+    expect(roundPercents([.366, .595, .039]), [37, 59, 4]);
+    expect(roundPercents([.366, .595, .039], step: 5), [35, 60, 5]);
+    expect(roundPercents([1 / 3, 1 / 3, 1 / 3]).reduce((a, b) => a + b), 100);
+  });
+
+  testWidgets('resumen: se escribe con las cifras calculadas y el protocolo queda como referencia', (tester) async {
+    final r = SimulationResultDto.fromJson(fixture('sim_quench_845_model'));
+    await tester.pumpWidget(await harness(Scaffold(body: ResultsBody(result: r))));
+    await tester.pumpAndSettle();
+    final txt = tester.widget<Text>(find.byKey(const Key('computedOutcome'))).data!;
+    expect(txt, contains('Martensita'));
+    expect(txt, contains('HRC'));
+    expect(find.textContaining('Lo que indica la fuente del protocolo'), findsOneWidget);
+    expect(find.textContaining('src_li_1998'), findsNothing); // sin códigos internos
+  });
 }

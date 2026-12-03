@@ -1,7 +1,8 @@
 """Historia térmica física de una probeta cilíndrica de referencia (conducción radial 1-D implícita).
 
 Supuestos declarados (data.ASSUMPTIONS): diámetro 12.7 mm, k, ρ, cp constantes; medios de temple
-caracterizados por la severidad de Grossmann H (h = 2·k·H); aire en calma = convección natural +
+caracterizados por la severidad de Grossmann H (h = 2·k·H; agua con agitación fuerte H = 2,0, aceite
+sin agitar H = 0,25; Metals Handbook 8.ª ed. vol. 2 p. 18); aire en calma = convección natural +
 radiación; enfriamiento en horno a velocidad fija (Compraco 1045, «Complete annealing»).
 """
 

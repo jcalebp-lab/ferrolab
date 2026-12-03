@@ -9,11 +9,13 @@ from __future__ import annotations
 
 # ---------------------------------------------------------------- composiciones
 # Rangos de norma (wt %). 1045: AZoM ArticleID=6130 y Compraco (SAE/AISI 1045, UNS G10450).
+# 1045, Si: la designación AISI 1045 no fija el Si; se usa el rango habitual cuando se especifica, 0.15–0.35 %
+#   (ASTM A576, nota de la tabla de composición; D-46). Sin él, Si = 0 subestima Ae1/Ae3 (Grange).
 # 8620: ASTM A29/A322 reproducido por Compraco (UNS G86200).
 # El valor nominal es el punto medio del rango; la incertidumbre se calcula evaluando
 # los modelos en los extremos del rango de carbono y aleantes.
 COMPOSITION_RANGES: dict[str, dict[str, tuple[float, float]]] = {
-    "aisi_1045": {"C": (0.43, 0.50), "Mn": (0.60, 0.90)},
+    "aisi_1045": {"C": (0.43, 0.50), "Mn": (0.60, 0.90), "Si": (0.15, 0.35)},
     "aisi_8620": {
         "C": (0.18, 0.23), "Mn": (0.70, 0.90), "Si": (0.15, 0.35),
         "Ni": (0.40, 0.70), "Cr": (0.40, 0.60), "Mo": (0.15, 0.25),
@@ -59,11 +61,14 @@ KANG_LEE_HOLD_RANGE_S = (30.0, 3.5e6)
 # HV -> HRC para aceros no austeníticos (COMSOL «Hardness», ref. 17).
 HRC_COEFFS = (31.49, 7.96683e-2, -3.55432e-5, -6.72816e3)
 
-# Severidad de temple de Grossmann H (1/pulgada), h = 2 k H (NPTEL Heat treatment VI-3):
-# agua sin agitar = 1.0; aceite sin agitar = 0.25 (límite inferior del rango 0.25–1.0).
-GROSSMANN_H = {"water": 1.0, "oil": 0.25}
-# Rango publicado para aceite (sin agitar → agitado): 0.25–1.0. Se usa para la banda de incertidumbre.
-GROSSMANN_H_RANGE = {"oil": (0.25, 1.0)}
+# Severidad de temple de Grossmann H (1/pulgada), h = 2 k H. Tabla «Grossmann Quenching Intensity Factor H»
+# (Metals Handbook 8.ª ed., vol. 2, ASM 1964, p. 18; reproducida en steeldata.info y Totten 2007):
+#   agua: sin agitar 1,0 · agitación fuerte 1,6–2,0 · violenta 4,0; aceite: sin agitar 0,25–0,30 … violenta 0,80–1,10.
+# Agua (D-46): un temple de taller se hace moviendo la pieza; se usa agitación fuerte (2,0) y la banda va de agua
+# quieta (1,0) a agitación violenta (4,0). Aceite: sin agitar (0,25), banda hasta 1,0 (sin cambios).
+GROSSMANN_H = {"water": 2.0, "oil": 0.25}
+# Rango publicado (mínimo, máximo) para la banda de incertidumbre.
+GROSSMANN_H_RANGE = {"oil": (0.25, 1.0), "water": (1.0, 4.0)}
 
 # ---------------------------------------------------------------- supuestos (no son datos)
 ASSUMPTIONS = {
@@ -88,7 +93,7 @@ SOURCES = {
     "src_li_1998": "Li et al. (1998) Metall. Mater. Trans. B 29B:661 — cinética TTT (coeficientes según Collins et al. 2023)",
     "src_km_1959": "Koistinen & Marburger (1959) Acta Metall. 7:59 — martensita",
     "src_maynier_1978": "Maynier, Jungmann, Dollet (1978) — dureza por constituyente (COMSOL / Cambridge MAP)",
-    "src_grossmann": "Grossmann — severidad de temple H (NPTEL)",
+    "src_grossmann": "Grossmann — severidad de temple H (Metals Handbook 8.ª ed., vol. 2, ASM 1964)",
     "src_collins_2023": "Collins et al. (2023) Metals 13:1168 — implementación abierta del modelo de Li (Zenodo 10.5281/zenodo.7767620, MIT)",
     "src_kang_lee_2014": "Kang & Lee (2014) Mater. Trans. 55:1069 — dureza de martensita revenida (doi:10.2320/matertrans.M2014004)",
     "src_grange_1961": "Grange (1961) Metal Progress 79:73 — Ae1/Ae3 empíricas usadas por el modelo de Li",

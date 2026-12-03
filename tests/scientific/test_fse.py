@@ -59,14 +59,28 @@ def test_db01_catalog_has_no_invented_numbers(seed_data):
         assert m["license_verified"] and m["license_code"] and m["author"] and m["page_url"]
         assert src[m["source_id"]]["verification_status"] == "verified"
     numeric = [e for e in seed_data["evidence"] if e.get("value") is not None]
-    # Única cifra: el límite de bloqueo (fusión del Fe), en borrador.
-    assert [e["id"] for e in numeric] == ["ev_fe_melting_point"]
-    assert numeric[0]["review_status"] == "draft"
+    # Únicas cifras: límites de bloqueo (fusión del Fe y solidus por material, D-46), en borrador y del diagrama
+    # Fe–Fe3C de Callister.
+    assert [e["id"] for e in numeric] == ["ev_fe_melting_point", "ev_solidus_aisi_1045", "ev_solidus_aisi_8620",
+                                          "ev_solidus_astm_a48_class_35"]
+    assert all(e["review_status"] == "draft" and e["source_id"] == "src_callister" for e in numeric)
+    assert {e["id"]: e["value"] for e in numeric[1:]} == {
+        "ev_solidus_aisi_1045": 1440.0, "ev_solidus_aisi_8620": 1490.0, "ev_solidus_astm_a48_class_35": 1147.0}
     for p in seed_data["material_treatments"]:
         assert p.get("temperature_min_c") is None and p.get("hold_min_s") is None
 
 
 # SCI-02 ---------------------------------------------------------------------
+def test_sci02_melting_limit_per_material(seed_snapshot):
+    """Informe JOSU, error 2: la fundición gris a 1300 °C ya está fundida; el límite es propio de cada material."""
+    eng = ScientificEngine(seed_snapshot)
+    for m, ok, bad in ((MaterialId.ASTM_A48_CLASS_35, 1100, 1150), (MaterialId.AISI_1045, 1400, 1440)):
+        assert not any(w.code == "TEMPERATURE_ABOVE_PHYSICAL_LIMIT" for w in eng.simulate(req(m=m, temp=ok)).warnings)
+        r = eng.simulate(req(m=m, temp=bad))
+        assert r.simulation_status == SimulationStatus.INVALID_INPUT
+
+
+
 def test_sci02_extreme_temperature_blocked(seed_snapshot):
     eng = ScientificEngine(seed_snapshot)
     for m in MaterialId:
@@ -160,7 +174,9 @@ def test_model_estimates_at_recommended_practice(seed_snapshot):
     assert r.simulation_status == SimulationStatus.COMPLETED
     gs = r.results.grain_size
     assert gs.unit == "ASTM_G" and 6 <= gs.value <= 10 and gs.uncertainty["austenite_um"] > 0
-    mp = r.results.mechanical_properties
+    assert r.results.mechanical_properties is None  # martensita sin revenir: frágil, no se estima
+    assert r.result_status["mechanical_properties"].reason_code == "WHY_STRENGTH_UNTEMPERED"
+    mp = eng.simulate(req(m="aisi_1045", t="quench_temper", temp=600, hold=60)).results.mechanical_properties
     assert mp["tensile_strength"].value > mp["yield_strength"].value > 0
     assert r.headline["code"] == "HEADLINE_VALID" and r.result_level == "A"
     micro = r.results.microconstituent_fractions
@@ -169,7 +185,9 @@ def test_model_estimates_at_recommended_practice(seed_snapshot):
     u = r.results.hardness.uncertainty
     assert u["min"] <= r.results.hardness.value <= u["max"]
     assert {d["kind"] for d in r.diagrams} == {"TTT", "CCT"}
-    assert all(d["user_path"] for d in r.diagrams)
+    # Enfriamiento continuo: la trayectoria va en el CCT, no en el TTT (informe JOSU, error 7).
+    dg = {d["kind"]: d for d in r.diagrams}
+    assert dg["CCT"]["user_path"] and dg["TTT"]["user_path"] == []
     assert r.thermal_history and r.microstructure_illustration["kind"] == "generated_illustration"
     assert not any(w.severity == "limitation" for w in r.warnings)
     bad = eng.simulate(req(m="aisi_1045", t="quench", temp=1100, hold=7.5))
@@ -480,6 +498,14 @@ def test_cached_diagrams_are_not_shared_between_requests(seed_snapshot):
     a2 = eng.simulate(req(m="aisi_1045", t="quench", temp=845, hold=7.5))
     assert a.diagrams == a2.diagrams  # determinista
     assert a.diagrams[0] is not a2.diagrams[0]  # copias, no el objeto en caché
-    a.diagrams[0]["user_path"].append([1.0, 1.0])
-    assert a2.diagrams[0]["user_path"] != a.diagrams[0]["user_path"]
-    assert b.diagrams[0]["user_path"] != a2.diagrams[0]["user_path"]
+    a.diagrams[1]["user_path"].append([1.0, 1.0])
+    assert a2.diagrams[1]["user_path"] != a.diagrams[1]["user_path"]
+    assert b.diagrams[1]["user_path"] != a2.diagrams[1]["user_path"]
+
+
+def test_isothermal_path_drawn_on_ttt(seed_snapshot):
+    """Austemplado: hay un baño isotérmico, así que la trayectoria sí se dibuja también sobre el TTT."""
+    r = ScientificEngine(seed_snapshot).simulate(req(m="aisi_1045", t="austemper", temp=845, hold=7.5))
+    dg = {d["kind"]: d for d in r.diagrams}
+    if dg:
+        assert dg["TTT"]["user_path"] and dg["CCT"]["user_path"]

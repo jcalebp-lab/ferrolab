@@ -253,7 +253,26 @@ class _MsMfTabState extends ConsumerState<MsMfTab> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _f = _initial();
+  }
+
+  /// Empieza con la composición nominal del primer material (la misma que usa el simulador), no con cifras propias.
+  Future<MsDto> _initial() async {
+    try {
+      final ps = await ref.read(learnPresetsProvider.future);
+      if (ps.isNotEmpty && _preset == null) {
+        _apply(ps.first);
+        if (mounted) setState(() {});
+      }
+    } catch (_) {/* sin catálogo: se queda la composición de partida */}
+    return ref.read(repositoryProvider).msMf(_comp, quench: _quench);
+  }
+
+  void _apply(LearnPreset p) {
+    _preset = p.materialId;
+    for (final k in _comp.keys) {
+      _comp[k] = (p.composition[k] ?? 0).clamp(0, _max[k]!).toDouble();
+    }
   }
 
   void _load() {
@@ -279,10 +298,7 @@ class _MsMfTabState extends ConsumerState<MsMfTab> {
                 label: Text(p.name),
                 selected: _preset == p.materialId,
                 onSelected: (_) {
-                  _preset = p.materialId;
-                  for (final k in _comp.keys) {
-                    _comp[k] = (p.composition[k] ?? 0).clamp(0, _max[k]!).toDouble();
-                  }
+                  _apply(p);
                   _load();
                 },
               ),

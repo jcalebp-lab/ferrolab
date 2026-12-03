@@ -45,6 +45,8 @@ class ResultsBody extends ConsumerWidget {
     final r = result;
     final pb = Playback.from(r);
     final q = {for (final x in r.quantities) x.code: x};
+    final computed = computedOutcome(context, q);
+    final cites = sourceCitations(r.evidence);
     final wide = MediaQuery.sizeOf(context).width >= FlLayout.tabletBreakpoint;
     Widget twoCol(List<Widget> items) => wide
         ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -65,7 +67,14 @@ class ResultsBody extends ConsumerWidget {
           const Gap(FlSpace.s),
           Text(r.explanation.treatmentPurpose),
           const Gap(FlSpace.s),
-          Text(r.protocolCard?.expected ?? r.explanation.qualitativeOutcome, style: context.text.bodyMedium),
+          if (computed != null) ...[
+            Text(t.resultsComputedLead, style: context.text.titleSmall),
+            Text(computed, key: const Key('computedOutcome'), style: context.text.bodyMedium),
+            const Gap(FlSpace.s),
+            if (r.protocolCard?.expected != null)
+              Text('${t.resultsProtocolSays}: ${r.protocolCard!.expected}', style: context.text.bodySmall),
+          ] else
+            Text(r.protocolCard?.expected ?? r.explanation.qualitativeOutcome, style: context.text.bodyMedium),
           if (r.protocolCard != null) ...[
             const Gap(FlSpace.s),
             Text('${t.lpProtocol}: ${r.protocolCard!.name}', style: context.text.bodySmall),
@@ -85,8 +94,8 @@ class ResultsBody extends ConsumerWidget {
           Text(t.resultsTransformationsNote, style: context.text.bodySmall),
           const Gap(FlSpace.m),
           twoCol([
-            ResultFactCard(q: q[QuantityCode.phaseFractions]!),
-            ResultFactCard(q: q[QuantityCode.microconstituentFractions]!),
+            ResultFactCard(q: q[QuantityCode.phaseFractions]!, cites: cites),
+            ResultFactCard(q: q[QuantityCode.microconstituentFractions]!, cites: cites),
           ]),
         ]),
       ),
@@ -95,11 +104,11 @@ class ResultsBody extends ConsumerWidget {
         title: t.resultsProperties,
         icon: Icons.construction_outlined,
         child: Column(children: [
-          ResultFactCard(q: q[QuantityCode.hardness]!),
+          ResultFactCard(q: q[QuantityCode.hardness]!, cites: cites),
           const Gap(FlSpace.m),
           twoCol([
-            ResultFactCard(q: q[QuantityCode.grainSize]!),
-            ResultFactCard(q: q[QuantityCode.mechanicalProperties]!),
+            ResultFactCard(q: q[QuantityCode.grainSize]!, cites: cites),
+            ResultFactCard(q: q[QuantityCode.mechanicalProperties]!, cites: cites),
           ]),
         ]),
       ),
@@ -204,8 +213,13 @@ class _StatusHeader extends StatelessWidget {
 
 /// Tarjeta de resultado científico (doc 08 §5.5). Ausencia = «—» + explicación; nunca 0.
 class ResultFactCard extends StatelessWidget {
-  const ResultFactCard({super.key, required this.q});
+  const ResultFactCard({super.key, required this.q, this.cites = const {}});
   final QuantityResult q;
+
+  /// Cita legible (autor y año) por id de fuente; si falta, se muestra el id.
+  final Map<String, String> cites;
+
+  String _sources(List<String> ids) => ids.map((i) => cites[i] ?? i).toSet().join(' · ');
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +254,24 @@ class ResultFactCard extends StatelessWidget {
           ),
         ] else ...[
           if (q.single != null) _fact(context, null, q.single!),
-          if (q.group != null) for (final e in q.group!.entries) _fact(context, e.key, e.value),
+          if (q.group != null)
+            for (final (i, e) in q.group!.entries.indexed) _fact(context, e.key, e.value, shown: _shown?[i]),
         ],
       ]),
     );
+  }
+
+  /// Porcentajes de un grupo redondeados sin falsa precisión y sumando 100 (resto mayor).
+  List<String>? get _shown {
+    final g = q.group;
+    if (g == null || g.isEmpty || g.values.first.unit != 'fraction') return null;
+    final coarse = g.values.any((f) => _bandWidth(f) > .3);
+    return roundPercents([for (final f in g.values) f.value], step: coarse ? 5 : 1).map((v) => '≈ $v %').toList();
+  }
+
+  static double _bandWidth(ResultFact f) {
+    final lo = f.uncertainty?['min'] as num?, hi = f.uncertainty?['max'] as num?;
+    return lo == null || hi == null ? 0 : (hi - lo).toDouble();
   }
 
   String _label(BuildContext context, String key) {
@@ -276,17 +304,17 @@ class ResultFactCard extends StatelessWidget {
           EvidenceBadge(f.evidenceLevel),
           Pill(icon: Icons.source_outlined, label: t.kind(f.evidenceKind), background: context.fl.accentSoft),
         ]),
-        Text('${f.method} · ${f.sourceIds.join(', ')}', style: context.text.bodySmall),
+        Text('${t.factSources}: ${_sources(f.sourceIds)}', style: context.text.bodySmall),
       ]),
     );
   }
 
-  Widget _fact(BuildContext context, String? key, ResultFact f) {
+  Widget _fact(BuildContext context, String? key, ResultFact f, {String? shown}) {
     final t = context.t;
     if (f.unit == 'ASTM_G') return _grain(context, f);
     final frac = f.unit == 'fraction';
-    String fmt(num v) => frac ? '${(v * 100).toStringAsFixed(1)} %' : '${fmtNum(v.toDouble().roundToDouble())} ${f.unit}';
-    final value = fmt(f.value);
+    String fmt(num v) => frac ? '${(v * 100).round()} %' : '${fmtNum(v.toDouble().roundToDouble())} ${f.unit}';
+    final value = shown ?? fmt(f.value);
     final u = f.uncertainty;
     final hrc = u?['hrc'] as num?;
     final lo = u?['min'] as num?, hi = u?['max'] as num?;
@@ -312,8 +340,7 @@ class ResultFactCard extends StatelessWidget {
           EvidenceBadge(f.evidenceLevel),
           Pill(icon: Icons.source_outlined, label: t.kind(f.evidenceKind), background: context.fl.accentSoft),
         ]),
-        Text('${f.method}${f.fractionBasis != null ? ' · ${f.fractionBasis}' : ''} · ${f.sourceIds.join(', ')}'
-            '${f.modelVersion != null ? ' · ${f.modelVersion}' : ''}', style: context.text.bodySmall),
+        Text('${t.factSources}: ${_sources(f.sourceIds)}', style: context.text.bodySmall),
         if (f.validity?['locator'] != null)
           Text('${t.factOtherSpecimen}: ${f.validity!['locator']}', style: context.text.bodySmall),
       ]),
@@ -594,8 +621,7 @@ class _ModelDetails extends StatelessWidget {
           tilePadding: EdgeInsets.zero,
           title: Text(t.modelCritical),
           children: [
-            KeyValue('Ac1 (Andrews)', c('ac1_c')),
-            KeyValue('Ac3 (Andrews)', c('ac3_c')),
+            Text(t.modelCriticalNote, style: context.text.bodySmall),
             KeyValue('Ae1 (Grange / Li)', c('ae1_li_c')),
             KeyValue('Ae3 (Grange / Li)', c('ae3_li_c')),
             KeyValue('Bs (Li)', c('bs_li_c')),
@@ -610,4 +636,59 @@ class _ModelDetails extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+/// Redondea fracciones (0–1) a porcentajes enteros múltiplos de [step] que suman 100 (método del resto mayor).
+List<int> roundPercents(List<double> fractions, {int step = 1}) {
+  final total = fractions.fold(0.0, (a, b) => a + b);
+  if (total <= 0) return [for (final _ in fractions) 0];
+  final units = 100 ~/ step;
+  final exact = [for (final f in fractions) f / total * units];
+  final out = [for (final e in exact) e.floor()];
+  final order = List.generate(fractions.length, (i) => i)
+    ..sort((a, b) => (exact[b] - out[b]).compareTo(exact[a] - out[a]));
+  for (var k = 0, left = units - out.fold(0, (a, b) => a + b); k < left; k++) {
+    out[order[k % order.length]]++;
+  }
+  return [for (final v in out) v * step];
+}
+
+/// «Autor año» corto para cada fuente citada en el resultado.
+Map<String, String> sourceCitations(List<SourceRef> refs) {
+  String cite(SourceRef s) {
+    final a = s.authors?.trim();
+    if (a == null || a.isEmpty) return s.title.length > 40 ? '${s.title.substring(0, 40)}…' : s.title;
+    final parts = a.split(RegExp(r',|;| and | y | & ')).where((x) => x.trim().isNotEmpty).toList();
+    final words = parts.first.trim().split(RegExp(r'\s+'));
+    final surname = words.where((w) => !w.endsWith('.')).join(' ');
+    final name = surname.isEmpty ? parts.first.trim() : surname;
+    return '$name${parts.length > 1 ? ' et al.' : ''}${s.year != null ? ' ${s.year}' : ''}';
+  }
+
+  return {for (final s in refs) s.id: cite(s)};
+}
+
+/// Resumen escrito a partir de las cifras calculadas (no del texto del protocolo): constituyentes ≥ 5 % del centro
+/// y dureza en el centro y la superficie. Null si el resultado no tiene cifras.
+String? computedOutcome(BuildContext context, Map<QuantityCode, QuantityResult> q) {
+  final t = context.t;
+  final micro = q[QuantityCode.microconstituentFractions]?.group;
+  final hd = q[QuantityCode.hardness]?.single;
+  final parts = <String>[];
+  if (micro != null && micro.isNotEmpty && micro.values.first.unit == 'fraction') {
+    final keys = micro.keys.toList();
+    final coarse = micro.values.any((f) => ResultFactCard._bandWidth(f) > .3);
+    final pct = roundPercents([for (final k in keys) micro[k]!.value], step: coarse ? 5 : 1);
+    final items = [for (var i = 0; i < keys.length; i++) if (pct[i] >= 5) (keys[i], pct[i])]
+      ..sort((a, b) => b.$2.compareTo(a.$2));
+    if (items.isNotEmpty) parts.add(items.map((e) => '${t.constituent(e.$1)} ≈ ${e.$2} %').join(', '));
+  }
+  if (hd != null) {
+    final u = hd.uncertainty ?? const {};
+    final hrc = u['hrc'] as num?, shrc = u['surface_hrc'] as num?;
+    final center = hrc != null ? '${hrc.round()} HRC' : '${hd.value.round()} ${hd.unit}';
+    parts.add(shrc != null ? t.resultsComputedHardness2(center, '${shrc.round()} HRC') : t.resultsComputedHardness(center));
+  }
+  return parts.isEmpty ? null : '${parts.join('. ')}.';
 }
