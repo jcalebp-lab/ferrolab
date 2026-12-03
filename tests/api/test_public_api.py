@@ -297,7 +297,7 @@ def test_admin_lockout_ignores_expired_sessions_and_spoofed_forwarded_for(settin
     from app.main import create_app
     from fastapi.testclient import TestClient
 
-    c = TestClient(create_app(settings_factory(admin_auth_failures_per_15min=3)))
+    c = TestClient(create_app(settings_factory(admin_auth_failures_per_15min=3, trusted_proxy_hops=1)))
     expired = {"Authorization": f"Bearer {token("00000000-0000-0000-0000-000000000001", exp_in=-3600)}"}
     r = [c.get("/api/v1/admin/me", headers={**expired, "X-Forwarded-For": "9.9.9.9"}) for _ in range(5)]
     assert [x.status_code for x in r] == [401] * 5
@@ -307,3 +307,20 @@ def test_admin_lockout_ignores_expired_sessions_and_spoofed_forwarded_for(settin
     assert spoof == [401, 401, 401, 429, 429]
     # Otro cliente real (otra IP añadida por el proxy) no queda bloqueado.
     assert c.get("/api/v1/admin/me", headers={"X-Forwarded-For": "8.8.4.4"}).status_code == 401
+
+
+def test_client_key_uses_entry_added_by_render_proxies(settings_factory):
+    """En Render la cadena de proxies añade 3 entradas: la IP real es la tercera desde la derecha."""
+    from app.api.deps import client_key
+    from app.main import create_app
+    from starlette.requests import Request
+
+    app = create_app(settings_factory())
+
+    def key(xff: str | None) -> str:
+        headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+        return client_key(Request({"type": "http", "app": app, "headers": headers, "client": ("10.0.0.9", 1)}))
+
+    assert key("203.0.113.7, 10.1.1.1, 10.2.2.2") == "203.0.113.7"
+    assert key("1.2.3.4, 203.0.113.7, 10.1.1.1, 10.2.2.2") == "203.0.113.7"  # la primera es inventada
+    assert key(None) == "10.0.0.9"

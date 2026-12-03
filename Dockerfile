@@ -39,6 +39,6 @@ USER ferrolab
 ENV FERROLAB_ENV=staging SERVE_WEB_APP=true PORT=8000 PATH="/srv/.venv/bin:${PATH}"
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request,os;urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/api/v1/health/live')"
-# 1) migraciones + catálogo (idempotente)  2) servidor. --proxy-headers: la IP real del
-# visitante llega del proxy de Render (necesario para los límites por IP).
-CMD ["sh", "-c", "python scripts/db_setup.py && exec uvicorn app.main:app --app-dir services/api --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+# 1) migraciones + catálogo (idempotente)  2) servidor. La IP del visitante para los límites de uso la toma la API
+# de X-Forwarded-For según TRUSTED_PROXY_HOPS (D-48). Sin registro de accesos de uvicorn: guardaría IPs.
+CMD ["sh", "-c", "python scripts/db_setup.py && exec uvicorn app.main:app --app-dir services/api --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*' --no-access-log"]
